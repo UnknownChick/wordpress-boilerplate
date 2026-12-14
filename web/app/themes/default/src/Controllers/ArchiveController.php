@@ -10,9 +10,14 @@ use Timber\Term;
 use Timber\Timber;
 use Timber\User;
 use Theme\Core\AbstractController;
+use Theme\Repositories\PostRepository;
 
 class ArchiveController extends AbstractController
 {
+	public function __construct(private PostRepository $posts)
+	{
+	}
+
 	public function view(): string
 	{
 		return 'base/archive.twig';
@@ -22,7 +27,7 @@ class ArchiveController extends AbstractController
 	{
 		return [
 			'title' => wp_strip_all_tags(get_the_archive_title()),
-			'posts' => Timber::get_posts(),
+			'posts' => $this->posts->fromMainQuery(),
 			'term' => $this->currentTerm(),
 			'author' => $this->currentAuthor(),
 		];

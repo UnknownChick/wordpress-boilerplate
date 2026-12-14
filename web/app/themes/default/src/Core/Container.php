@@ -16,6 +16,7 @@ class Container
 	private static ?self $instance = null;
 	private array $bindings   = [];
 	private array $singletons = [];
+	private array $resolving = [];
 
 	private function __construct() {}
 
@@ -40,6 +41,7 @@ class Container
 	public function bind(string $abstract, callable|string $concrete): void
 	{
 		$this->bindings[$abstract] = $concrete;
+		unset($this->singletons[$abstract]);
 	}
 
 	/**
@@ -63,24 +65,43 @@ class Container
 	 */
 	public function get(string $abstract): object
 	{
+		if ($abstract === self::class) {
+			return $this;
+		}
+
 		if (array_key_exists($abstract, $this->singletons) && $this->singletons[$abstract] !== null) {
 			return $this->singletons[$abstract];
 		}
 
-		if (isset($this->bindings[$abstract])) {
-			$concrete = $this->bindings[$abstract];
-			$instance = is_callable($concrete)
-				? $concrete($this)
-				: $this->build($concrete);
+		if (in_array($abstract, $this->resolving, true)) {
+			throw new LogicException('Circular dependency: ' . implode(' -> ', [...$this->resolving, $abstract]));
+		}
+
+		$this->resolving[] = $abstract;
+
+		try {
+			$concrete = $this->bindings[$abstract] ?? $abstract;
+
+			if (is_callable($concrete)) {
+				$instance = $concrete($this);
+			} elseif ($concrete !== $abstract) {
+				$instance = $this->get($concrete);
+			} else {
+				$instance = $this->build($concrete);
+			}
+
+			if (!is_object($instance)) {
+				throw new LogicException("The binding [{$abstract}] must resolve to an object.");
+			}
 
 			if (array_key_exists($abstract, $this->singletons)) {
 				$this->singletons[$abstract] = $instance;
 			}
 
 			return $instance;
+		} finally {
+			array_pop($this->resolving);
 		}
-
-		return $this->build($abstract);
 	}
 
 	/**

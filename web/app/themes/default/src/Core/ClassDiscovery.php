@@ -63,6 +63,8 @@ class ClassDiscovery
 			$classes[] = $fqcn;
 		}
 
+		sort($classes);
+
 		return $classes;
 	}
 
@@ -70,21 +72,14 @@ class ClassDiscovery
 	 * Boot a Registerable class respecting its #[Condition] and #[OnHook] attributes
 	 *
 	 * @param string $class The fully qualified class name
-	 * @param Registerable $instance An instance of the class
+	 * @param Container|Registerable $resolver The container or an existing instance
 	 *
 	 * @return void
 	 */
-	public static function boot(string $class, Registerable $instance): void
+	public static function boot(string $class, Container|Registerable $resolver): void
 	{
 		$reflection = new ReflectionClass($class);
-
-		foreach ($reflection->getAttributes(Condition::class) as $attr) {
-			/** @var Condition $condition */
-			$condition = $attr->newInstance();
-			if (!$condition->evaluate()) {
-				return;
-			}
-		}
+		$conditions = $reflection->getAttributes(Condition::class);
 
 		$hook     = 'init';
 		$priority = 10;
@@ -97,6 +92,16 @@ class ClassDiscovery
 			$priority = $onHook->priority;
 		}
 
-		add_action($hook, [$instance, 'register'], $priority);
+		// Evaluate conditions and resolve dependencies when the hook actually runs.
+		add_action($hook, static function () use ($class, $resolver, $conditions): void {
+			foreach ($conditions as $attribute) {
+				if (!$attribute->newInstance()->evaluate()) {
+					return;
+				}
+			}
+
+			$instance = $resolver instanceof Container ? $resolver->get($class) : $resolver;
+			$instance->register();
+		}, $priority);
 	}
 }

@@ -6,11 +6,15 @@ namespace Theme\Controllers;
 
 defined('ABSPATH') || die();
 
-use Timber\Timber;
 use Theme\Core\AbstractController;
+use Theme\Repositories\PostRepository;
 
 class SearchController extends AbstractController
 {
+	public function __construct(private PostRepository $posts)
+	{
+	}
+
 	public function view(): string
 	{
 		return 'base/search.twig';
@@ -20,7 +24,7 @@ class SearchController extends AbstractController
 	{
 		return [
 			'query' => get_search_query(),
-			'posts' => Timber::get_posts(),
+			'posts' => $this->posts->fromMainQuery(),
 		];
 	}
 }

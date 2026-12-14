@@ -21,10 +21,10 @@ class Post extends TimberPost
 	 */
 	public function readingTime(int $wordsPerMinute = 200): int
 	{
-		$content = wp_strip_all_tags($this->content());
-		$wordCount = str_word_count($content);
+		$content = wp_strip_all_tags($this->post_content);
+		$wordCount = preg_match_all('/[\p{L}\p{N}]+(?:[\x{2019}\x27-][\p{L}\p{N}]+)*/u', $content);
 
-		return max(1, (int) ceil($wordCount / $wordsPerMinute));
+		return max(1, (int) ceil(($wordCount ?: 0) / max(1, $wordsPerMinute)));
 	}
 
 	/**
@@ -32,14 +32,21 @@ class Post extends TimberPost
 	 */
 	public function summary(int $length = 160): string
 	{
-		if ($this->post_excerpt) {
-			return $this->post_excerpt;
+		if (post_password_required($this->ID)) {
+			return '';
 		}
 
-		$content = wp_strip_all_tags($this->content());
+		if ($this->post_excerpt) {
+			return wp_strip_all_tags($this->post_excerpt);
+		}
 
-		return mb_strlen($content) > $length
-			? mb_substr($content, 0, $length) . '…'
+		$content = wp_strip_all_tags(strip_shortcodes($this->post_content));
+		$length = max(0, $length);
+
+		$contentLength = function_exists('mb_strlen') ? mb_strlen($content) : strlen($content);
+
+		return $contentLength > $length
+			? (function_exists('mb_substr') ? mb_substr($content, 0, $length) : substr($content, 0, $length)) . '…'
 			: $content;
 	}
 

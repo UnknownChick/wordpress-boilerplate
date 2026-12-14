@@ -8,7 +8,7 @@ defined('ABSPATH') || die();
 
 /**
  * Immutable, typed representation of the "Options du site" ACF options
- * page (see Theme\Fields\AdminPageOptionsFields).
+ * page (see Theme\Fields\Admin\PageOptionsFields).
  *
  * Fetched and cached by Theme\Repositories\SiteOptionsRepository, then
  * exposed globally in Twig as `site_options` (see Theme\Services\TimberSetup).
@@ -28,6 +28,7 @@ final class SiteOptionsDTO
 		public readonly string $instagram = '',
 		public readonly string $facebook = '',
 		public readonly string $linkedin = '',
+		public readonly array $emailReceivers = [],
 	) {
 	}
 
@@ -38,6 +39,18 @@ final class SiteOptionsDTO
 	 */
 	public static function fromFields(array $fields): self
 	{
+		$recipients = [];
+		$rows = is_array($fields['email_receivers'] ?? null) ? $fields['email_receivers'] : [];
+
+		foreach ($rows as $row) {
+			$email = is_array($row) ? ($row['email'] ?? '') : $row;
+			$email = is_string($email) ? sanitize_email($email) : '';
+
+			if ($email !== '' && is_email($email)) {
+				$recipients[] = $email;
+			}
+		}
+
 		return new self(
 			contactName: (string) ($fields['contact_name'] ?? ''),
 			phone: (string) ($fields['phone'] ?? ''),
@@ -45,7 +58,8 @@ final class SiteOptionsDTO
 			address: (string) ($fields['address'] ?? ''),
 			instagram: (string) ($fields['instagram'] ?? ''),
 			facebook: (string) ($fields['facebook'] ?? ''),
-			linkedin: (string) ($fields['linkedin'] ?? '')
+			linkedin: (string) ($fields['linkedin'] ?? ''),
+			emailReceivers: array_values(array_unique($recipients)),
 		);
 	}
 }
