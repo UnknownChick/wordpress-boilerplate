@@ -1,0 +1,12 @@
+{
+	"resources/js/app.js": {
+		"file": "assets/app-abc.js",
+		"imports": ["shared.js"],
+		"css": ["assets/app.css", "assets/shared.css"]
+	},
+	"shared.js": {
+		"file": "assets/shared.js",
+		"imports": ["resources/js/app.js"],
+		"css": ["assets/shared.css"]
+	}
+}
