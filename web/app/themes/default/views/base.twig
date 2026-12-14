@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html {{ site.language_attributes }}>
+<html {{ site.language_attributes|raw }}>
     <head>
         <meta charset="{{ site.charset }}">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -10,15 +10,15 @@
     </head>
 
     <body class="{{ body_class }}">
-         {{ wp_body_open }}
+         {{ function('wp_body_open') }}
 
          {{ function('get_header') }}
 
-        <main {{ main_class ? 'class="' ~ main_class ~ '"' }}>
+        <main{% if main_class %} class="{{ main_class }}"{% endif %}>
             {% block content %}{% endblock %}
         </main>
 
         {{ function('get_footer') }}
+        {{ function('wp_footer') }}
     </body>
-    {{ function('wp_footer') }}
 </html>

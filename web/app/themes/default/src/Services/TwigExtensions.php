@@ -9,14 +9,9 @@ defined('ABSPATH') || die();
 use Twig\Environment;
 use Twig\TwigFunction;
 use Theme\Contracts\Registerable;
-use Theme\Helpers\HmrHelper;
 
 class TwigExtensions implements Registerable
 {
-	public function __construct(private HmrHelper $hmr)
-	{
-	}
-
 	public function register(): void
 	{
 		add_filter('timber/twig', [$this, 'addFunctions']);
@@ -32,11 +27,12 @@ class TwigExtensions implements Registerable
 	public function asset(string $path): string
 	{
 		$path = ltrim($path, '/');
-
-		if ($this->hmr->isHMRAvailable()) {
-			return $this->hmr->getViteDevServerAddress() . '/assets/' . $path;
+		if ($path === '' || str_contains($path, '..') || str_contains($path, ':')
+			|| str_contains($path, '\\') || str_contains($path, '%')) {
+			return '';
 		}
 
-		return get_stylesheet_directory_uri() . '/dist/' . basename($path);
+		// Static files remain in assets/; files imported by JS/CSS use Vite's manifest.
+		return get_theme_file_uri('assets/' . $path);
 	}
 }

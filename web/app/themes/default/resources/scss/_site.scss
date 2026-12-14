@@ -1,0 +1,158 @@
+// Site-specific layout only. Shared components and tokens belong in My UI.
+.header {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	background: var(--color-primary);
+	color: var(--color-white, #fff);
+}
+
+.header__container {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: min(90%, 90rem);
+	margin-inline: auto;
+}
+
+.header__logo,
+.header__menu__links {
+	color: inherit;
+}
+
+.header__logo img {
+	display: block;
+	max-width: 15rem;
+	height: auto;
+}
+
+.header__menu__wrapper {
+	display: flex;
+	align-items: center;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.header__menu__links {
+	display: block;
+	padding: 1.5rem 1rem;
+}
+
+.header__toggle,
+.header__overlay,
+.header__submenu-label {
+	display: none;
+}
+
+// Keep submenu links available when scripts are disabled.
+html:not(.js) .header__submenu-label {
+	display: block;
+	padding: 1rem;
+}
+
+html:not(.js) .header .dropdown__toggle {
+	display: none;
+}
+
+html:not(.js) .header .dropdown__content {
+	position: static;
+	op: auto;
+	right: auto;
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	user-select: auto;
+}
+
+.form__group {
+	margin-bottom: 1rem;
+}
+
+.form__label {
+	display: block;
+	margin-bottom: 0.5rem;
+}
+
+.form__honeypot {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.form__feedback[data-state='error'] {
+	color: var(--color-danger);
+}
+
+.form__feedback[data-state='success'] {
+	color: var(--color-success);
+}
+
+@media (max-width: 1023px) {
+	.header__container {
+		min-height: 4rem;
+	}
+
+	.js .header__menu {
+		position: fixed;
+		inset: 0 0 0 auto;
+		z-index: 2;
+		width: min(300px, 85vw);
+		padding-top: 5rem;
+		background: var(--color-primary);
+		transform: translateX(100%);
+		visibility: hidden;
+		transition:
+			transform 200ms ease,
+			visibility 200ms;
+	}
+
+	.header--open .header__menu {
+		transform: translateX(0);
+		visibility: visible;
+	}
+
+	.header__menu__wrapper {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.js .header__toggle {
+		display: flex;
+		position: relative;
+		z-index: 3;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.4rem;
+		width: 3rem;
+		height: 3rem;
+		padding: 0.4rem;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	.header__toggle span {
+		width: 100%;
+		height: 0.2rem;
+		background: currentColor;
+	}
+
+	.header--open .header__overlay {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 1;
+		background: rgb(0 0 0 / 50%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.header__menu {
+		transition: none !important;
+	}
+}

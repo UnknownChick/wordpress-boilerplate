@@ -22,14 +22,13 @@ class ThemeSetup implements Registerable
 	{
 		add_theme_support('title-tag');
 		add_theme_support('post-thumbnails');
+		add_theme_support('custom-logo');
 		add_theme_support('menus');
 		add_theme_support('html5', [
 			'search-form',
 			'gallery',
 			'caption',
 		]);
-
-		remove_theme_support('core-block-patterns');
 	}
 
 	private function registerMenus(): void
