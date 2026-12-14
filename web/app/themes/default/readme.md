@@ -1,130 +1,68 @@
-# Thème WordPress — Starter MVC (Bedrock + Timber/Twig)
+# Starter WordPress MVC — Bedrock, Timber et My UI
 
-Thème "starter" orienté objet, pensé pour être réutilisé comme base sur tous les projets WordPress/Bedrock : architecture MVC, injection de dépendances, auto-découverte des classes, DTO, repositories, AJAX sécurisé, optimisations de performance et pipeline d'assets Vite avec HMR.
+Ce thème est un socle orienté objet pour Bedrock. WordPress conserve sa hiérarchie de templates et ses API ; le thème ajoute des contrôleurs, un conteneur de services, des modèles Timber, des DTO, des repositories et une base AJAX. Ce n'est pas Symfony ni un ORM : les contenus restent des posts WordPress.
 
-Ce document décrit l'architecture, les conventions et **toutes les modifications apportées** au thème pour en faire un socle solide et rapide à démarrer.
+## Démarrage
 
-## Sommaire
-
-- [Stack technique](#stack-technique)
-- [Démarrage rapide](#démarrage-rapide)
-- [Architecture générale](#architecture-générale)
-- [Auto-découverte des classes (`Registerable`)](#auto-découverte-des-classes-registerable)
-- [Attributs `#[Condition]` et `#[OnHook]`](#attributs-condition-et-onhook)
-- [Structure des dossiers `src/`](#structure-des-dossiers-src)
-- [Cycle de vie d'une page (Controller → Twig)](#cycle-de-vie-dune-page-controller--twig)
-- [Ajouter une nouvelle page](#ajouter-une-nouvelle-page)
-- [Models / Entités Timber](#models--entités-timber)
-- [DTO (Data Transfer Objects)](#dto-data-transfer-objects)
-- [Repositories & cache](#repositories--cache)
-- [AJAX sécurisé](#ajax-sécurisé)
-- [Sécurité](#sécurité)
-- [Performance](#performance)
-- [Options du site (ACF) & contexte global Twig](#options-du-site-acf--contexte-global-twig)
-- [Commentaires](#commentaires)
-- [Assets, Vite & HMR](#assets-vite--hmr)
-- [Conventions de code](#conventions-de-code)
-- [Récapitulatif des correctifs apportés](#récapitulatif-des-correctifs-apportés)
-
-## Stack technique
-
-- **[Bedrock](https://roots.io/bedrock/)** — structure WordPress moderne (Composer, `.env`, séparation config/web)
-- **[Timber v2](https://timber.github.io/docs/)** — moteur de vues Twig pour WordPress
-- **PHP 8.1+** — `readonly`, attributs natifs, `strict_types`, injection de dépendances
-- **[Vite](https://vitejs.dev/)** — build JS/SCSS avec Hot Module Replacement en développement
-- **SCSS** (architecture 7-1) + PostCSS (autoprefixer, PurgeCSS) + LightningCSS
-- **ACF / Secure Custom Fields** + `vinkla/extended-acf` — champs déclarés en PHP (fluent API)
-
-## Démarrage rapide
+Prérequis du dépôt actuel : **PHP 8.4.1+**, Composer, une base WordPress, Node **22.22.2+ dans la branche 22**, **24.11+ dans la branche 24** ou **26+**, et pnpm 12. Le verrouillage actuel de `roave/security-advisories` peut exiger une version corrective PHP plus récente en développement. Lando utilise PHP 8.4.
 
 ```bash
-# Dépendances PHP (à la racine du projet Bedrock)
+# À la racine Bedrock : configurer .env et la base avant l'installation.
 composer install
 
-# Dépendances JS + build (dans web/app/themes/default)
 cd web/app/themes/default
-pnpm install
-
-pnpm dev     # build watch + serveur Vite (HMR) sur http://localhost:1337
-pnpm build   # build de production dans dist/
+pnpm install --frozen-lockfile
+pnpm build
 ```
 
-Copiez `.env.example` en `.env` à la racine du projet et renseignez au minimum `WP_HOME`, `WP_SITEURL`, les accès base de données et `VITE_DEV_SERVER` pour le HMR. Les variables `SMTP_*` sont nécessaires si vous voulez que `Theme\Services\MailService` route les emails via un vrai serveur SMTP.
+Le build est indispensable en production : `dist/` est ignoré par Git et doit être généré lors du déploiement. Le thème lit `dist/.vite/manifest.json` et charge les fichiers versionnés en ES modules. Si le manifeste manque, les assets ne sont pas chargés et un message est journalisé en mode debug.
 
-## Architecture générale
+Pour le développement, configurer dans le `.env.local` Bedrock l'URL réellement utilisée dans le navigateur, y compris son port. Par exemple si WordPress répond sur `localhost:8080` :
 
-Le thème suit une architecture **MVC + services**, avec un mini-conteneur d'injection de dépendances et une auto-découverte des classes — inspirée de frameworks comme Laravel/Symfony, mais réduite à l'essentiel pour rester lisible dans un thème WordPress.
-
-```mermaid
-flowchart LR
-    A[wp/index.php] --> B[functions.php]
-    B --> C[Theme::boot]
-    C --> D[ClassDiscovery: scan src/]
-    D --> E[Container: instancie + injecte les dépendances]
-    E --> F["Registerable::register()"]
-
-    G["single.php / page.php / ..."] --> H[Controller]
-    H --> I["AbstractController::render()"]
-    I --> J[Timber::render]
-    J --> K["views/*.twig"]
+```dotenv
+WP_ENV='development'
+WP_HOME='http://localhost:8080'
+WP_SITEURL="${WP_HOME}/wp"
+VITE_DEV_SERVER='http://localhost:1337'
 ```
 
-- **`Theme\Core\Container`** : conteneur DI minimaliste (singleton). Résout automatiquement les dépendances d'un constructeur par réflexion — pas besoin de tout enregistrer manuellement, il suffit de type-hinter les paramètres.
-- **`Theme\Core\ClassDiscovery`** : scanne récursivement `src/`, retient les classes qui implémentent `Registerable`, puis les boote en respectant leurs attributs `#[Condition]` / `#[OnHook]`.
-- **`Theme\Core\Theme::boot()`** : point d'entrée appelé depuis `functions.php`.
-- **`Theme\Core\AbstractController`** : base commune à tous les contrôleurs de page (voir plus bas).
-- **`Theme\Core\AjaxController`** *(nouveau)* : base commune à tous les endpoints AJAX.
+Puis lancer `pnpm dev` dans le thème. `WP_HOME` configure les URLs générées par WordPress (assets des plugins, AJAX, etc.) ; `VITE_DEV_SERVER` désigne uniquement le serveur des assets du thème. Vite+ autorise l'origine définie par `WP_HOME`, surveille les fichiers `.env` Bedrock et recharge aussi les fichiers PHP/Twig. L'URL du serveur doit être accessible **par le navigateur** ; en HTTPS, adapter le serveur Vite et son URL. Vider ou commenter `VITE_DEV_SERVER` quand le serveur n'est pas lancé. Les scripts HMR ne sont jamais utilisés en staging ou production.
 
-### Pourquoi cette approche ?
+Les variables préfixées `VITE_` sont publiques dans le code navigateur : ne jamais y placer de secret. Des variables déjà exportées par le serveur peuvent prendre le pas sur `.env.local` ; redémarrer le serveur PHP si les URLs générées restent incorrectes.
 
-Ajouter une fonctionnalité (service, controller AJAX, champ ACF, shortcode...) revient simplement à **créer une classe implémentant `Registerable` dans `src/`** : elle sera automatiquement détectée et démarrée, sans registre central à maintenir. C'est le principal gain de temps de ce starter.
+Vite+ est installé localement : `pnpm dev`, `pnpm build`, `pnpm test` et `pnpm check` n'exigent pas de CLI globale. Avec la CLI globale, les équivalents sont `vp dev`, `vp build`, `vp test run` et `vp check`.
 
-## Auto-découverte des classes (`Registerable`)
+## Organisation
 
-```php
-interface Registerable
-{
-    public function register(): void;
-}
+```text
+default/
+├── functions.php             # bootstrap WordPress
+├── page.php, single.php…     # délégation des templates WP aux contrôleurs
+├── config/services.php       # singletons et interfaces du conteneur
+├── src/
+│   ├── Attributes/           # Condition, OnHook
+│   ├── Contracts/            # interfaces
+│   ├── Core/                 # conteneur, découverte, contrôleur et CPT de base
+│   ├── Controllers/          # préparation des vues Twig
+│   ├── Models/               # modèles Timber (Post, Page…)
+│   ├── DTO/                  # données typées et validation des entrées
+│   ├── Repositories/         # requêtes et accès aux options
+│   ├── Ajax/                 # actions admin-ajax
+│   ├── Services/             # assets, cache, sécurité, mail…
+│   ├── Fields/, Admin/, Shortcodes/, Helpers/
+├── views/                    # vues et composants Twig
+├── resources/js/             # entrées et comportements propres au site
+├── resources/scss/           # configuration My UI et styles propres au site
+├── assets/imgs/, assets/fonts/ # fichiers statiques accessibles par URL
+├── tests/                    # PHPUnit, Vitest et smoke test WordPress
+└── vite.config.js, pnpm-workspace.yaml
 ```
 
-Toute classe concrète de `src/` qui implémente cette interface est :
-1. Instanciée via le `Container` (ses dépendances de constructeur sont résolues automatiquement) ;
-2. "bootée" via `ClassDiscovery::boot()`, qui vérifie ses attributs `#[Condition]` puis accroche `register()` au hook WordPress déclaré (`init` par défaut).
+Les anciens composants dans `assets/js/` et `assets/scss/` sont conservés comme **code historique non importé** ; le build actuel utilise `resources/` et `myui`. Ils peuvent être retirés après comparaison visuelle et vérification de vos éventuelles intégrations. Les images et polices statiques de `assets/` restent disponibles.
 
-## Attributs `#[Condition]` et `#[OnHook]`
+## Contrôleurs et services
 
-```php
-#[Condition('is_admin')]                    // n'exécute register() que si is_admin() est vrai
-#[Condition('function_exists', ['acf_add_options_page'])]
-#[OnHook('after_setup_theme', priority: 5)] // hook + priorité personnalisés (défaut: 'init', 10)
-class MonService implements Registerable
-{
-    public function register(): void { /* ... */ }
-}
-```
-
-## Structure des dossiers `src/`
-
-| Dossier | Rôle |
-|---|---|
-| `Core/` | Conteneur DI, auto-discovery, classes de base `AbstractController` / `AjaxController`, exceptions |
-| `Contracts/` | Interfaces (`Registerable`, `Renderable`) |
-| `Attributes/` | Attributs PHP natifs (`#[Condition]`, `#[OnHook]`) |
-| `Controllers/` | Un contrôleur par type de template WordPress (thin controllers) |
-| `Ajax/` | Endpoints AJAX (`admin-ajax.php`), un fichier par action |
-| `Models/` | Entités Timber (`Post`, `Page`, ...) : logique métier sur le contenu |
-| `DTO/` | Objets de transfert de données, immuables, validés |
-| `Repositories/` | Accès aux données (requêtes, options ACF), avec mise en cache |
-| `Services/` | Services transverses (assets, sécurité, perf, mail, Twig, DB...) |
-| `Admin/` | Personnalisations de l'administration WordPress |
-| `Fields/` | Déclaration des champs ACF (fluent API `vinkla/extended-acf`) |
-| `Shortcodes/` | Shortcodes WordPress |
-| `Helpers/` | Utilitaires sans état (HMR, ...) |
-
-## Cycle de vie d'une page (Controller → Twig)
-
-Chaque template racine WordPress (`page.php`, `single.php`, `archive.php`...) est **volontairement minimal** : il ne fait que déléguer à un contrôleur.
+Un template racine délègue à son contrôleur :
 
 ```php
 // page.php
@@ -134,218 +72,132 @@ use Theme\Core\AbstractController;
 AbstractController::dispatch(PageController::class);
 ```
 
-```php
-// src/Controllers/PageController.php
-class PageController extends AbstractController
-{
-    public function view(): string
-    {
-        return 'base/page.twig';
-    }
-
-    protected function data(): array
-    {
-        return [
-            // Données spécifiques à injecter dans le contexte Twig
-        ];
-    }
-}
-```
-
-`AbstractController::dispatch()` résout le contrôleur via le `Container` (ses dépendances — repositories, services... — sont injectées automatiquement), construit le contexte Timber (`Timber::context()` + `data()`) et rend la vue Twig.
-
-## Ajouter une nouvelle page
-
-1. Créer le fichier racine WordPress (ex. `page-a-propos.php`) qui dispatch un contrôleur.
-2. Créer le contrôleur dans `src/Controllers/`, en étendant `AbstractController`.
-3. Injecter au besoin un repository/service via le constructeur (résolu automatiquement).
-4. Créer la vue Twig correspondante dans `views/`.
-
-Aucune classe à enregistrer manuellement : le contrôleur est simplement instancié à la demande par `AbstractController::dispatch()`.
-
-## Models / Entités Timber
-
-`src/Models/Post.php` et `src/Models/Page.php` étendent `Timber\Post` : ce sont les **entités** du thème. Elles centralisent la logique métier liée au contenu (temps de lecture, résumé, fil d'ariane...) plutôt que de la disperser dans les vues.
+Le contrôleur étend `AbstractController`, retourne le chemin Twig dans `view()` et ajoute ses données dans `data()`. `Timber::context()` fournit notamment `site`, `post` ou `posts` selon la requête WordPress. Les dépendances typées du constructeur sont injectées automatiquement :
 
 ```php
-class Post extends TimberPost
-{
-    public function readingTime(int $wordsPerMinute = 200): int { /* ... */ }
-    public function summary(int $length = 160): string { /* ... */ }
-    public function hasThumbnail(): bool { /* ... */ }
-}
-```
+use Theme\Core\AbstractController;
+use Theme\Repositories\PostRepository;
 
-Le mapping est déclaré dans `Theme\Services\TimberSetup` via le filtre `timber/post/classmap`, donc `Timber::get_post()` / `Timber::get_posts()` retournent directement ces classes enrichies.
-
-## DTO (Data Transfer Objects)
-
-*(nouveau)* Les DTO structurent et **sanitizent** les données qui traversent une frontière (requête HTTP → PHP), au lieu de manipuler des tableaux `$_POST` non typés directement dans un contrôleur.
-
-- **`Theme\DTO\ContactFormDTO`** : construit depuis `$_POST` (`fromRequest()`), sanitize chaque champ (`sanitize_text_field`, `sanitize_email`...), expose `validate()` / `isValid()`.
-- **`Theme\DTO\SiteOptionsDTO`** : représentation typée et immuable (`readonly`) de la page d'options ACF.
-
-```php
-$dto = ContactFormDTO::fromRequest($_POST);
-
-if (!$dto->isValid()) {
-    // $dto->validate() -> ['email' => 'Une adresse email valide est requise.']
-}
-```
-
-## Repositories & cache
-
-*(nouveau)* Les repositories centralisent l'accès aux données et permettent de mettre en cache ce qui peut l'être, sans polluer les contrôleurs.
-
-- **`Theme\Services\Cache`** : wrapper simple autour des transients WordPress (`remember()` façon "get or set", `forget()`). Utilise automatiquement un cache d'objets persistant (Redis/Memcached) s'il est configuré sur l'environnement.
-- **`Theme\Repositories\PostRepository`** : `fromMainQuery()` (jamais caché : dépend de la pagination/des filtres courants) et `latest()` (caché 15 min, pour widgets "articles récents", sidebars, etc.).
-- **`Theme\Repositories\SiteOptionsRepository`** : lit la page d'options ACF, la met en cache 1h et **invalide automatiquement le cache** dès qu'elle est sauvegardée (hook `acf/save_post`).
-
-```php
-class FrontPageController extends AbstractController
+final class ExampleController extends AbstractController
 {
     public function __construct(private PostRepository $posts) {}
-
-    protected function data(): array
-    {
-        return ['latest_posts' => $this->posts->latest('post', 3)];
-    }
+    public function view(): string { return 'pages/example.twig'; }
+    protected function data(): array { return ['recent' => $this->posts->latest('post', 3)]; }
 }
 ```
 
-⚠️ Ne jamais mettre en cache la requête principale d'une page (archive, recherche, pagination) : seules les requêtes "secondaires" (listes annexes, widgets) doivent l'être.
+Les classes concrètes de `src/` qui implémentent `Registerable` sont découvertes automatiquement. `register()` est appelé sur `init` par défaut, ou sur le hook précisé avec `#[OnHook('after_setup_theme', priority: 20)]`. `#[Condition('is_admin')]` et les autres conditions sont évaluées au moment du hook, **avant** l'instanciation du service. Les contrôleurs sont résolus à la demande. Les services partagés et les associations interface → implémentation se configurent dans `config/services.php` avec `$container->singleton(...)` ou `$container->bind(...)` ; les dépendances circulaires produisent une erreur explicite.
 
-## AJAX sécurisé
+## Modèles, DTO et types de contenu
 
-*(nouveau)* `Theme\Core\AjaxController` est une classe abstraite qui prend en charge :
+`Theme\Models\Post` et `Page` étendent `Timber\Post` et sont associés aux types WordPress via `timber/post/classmap`. Utilisez-les pour des méthodes de présentation ou de domaine liées à un contenu. Pour des données extérieures, créez un DTO dédié : `ContactFormDTO` et `PostListQuery` illustrent le dé-slashing, la sanitisation, les bornes et la validation.
 
-- le branchement automatique sur `wp_ajax_{action}` / `wp_ajax_nopriv_{action}` (via `Registerable`, donc auto-découvert) ;
-- la **vérification de nonce** (protection CSRF) sur chaque appel ;
-- les réponses JSON standardisées (`wp_send_json_success` / `wp_send_json_error`).
-
-Il ne reste qu'à déclarer le nom de l'action et implémenter `handle()` :
+Pour enregistrer un type de contenu sans brancher les hooks à la main :
 
 ```php
-namespace Theme\Ajax;
+// src/Content/BookType.php
+namespace Theme\Content;
 
-class ContactFormAjax extends AjaxController
+use Theme\Core\AbstractPostType;
+
+final class BookType extends AbstractPostType
 {
-    protected function action(): string
-    {
-        return 'contact_form';
-    }
-
-    protected function handle(): array
-    {
-        $dto = ContactFormDTO::fromRequest($_POST);
-        // ... validation, envoi d'email ...
-        return ['message' => 'Message envoyé !'];
-    }
+    protected function key(): string { return 'book'; }
+    protected function labels(): array { return ['name' => __('Livres', 'default')]; }
+    protected function options(): array { return ['public' => true, 'has_archive' => true]; }
 }
 ```
 
-Côté front, `Theme\Services\AssetManager` injecte `window.themeAjax = { url, nonce }` dans `<head>` (voir `localizeAjax()`), et `assets/js/features/contact-form.js` illustre un appel `fetch()` complet :
+Par défaut un nouveau type n'est pas public ; choisissez explicitement ses options WordPress. Pour lui associer une entité Timber, créez par exemple `Theme\Models\Book extends Theme\Models\Post`, puis un service `Registerable` qui ajoute `Book::class` au filtre `timber/post/classmap` sur `after_setup_theme`. Utilisez `single-book.php` et un contrôleur dédié pour sa vue. Les clés des types WordPress sont limitées à 20 caractères.
+
+`PostRepository::latest()` utilise le cache de requêtes natif de WordPress et son invalidation, sans sérialiser un `WP_Query` dépendant d'un utilisateur dans un transient. `publicPage()` sert uniquement des `post` publiés, sans mot de passe, avec pagination bornée. Pour un autre type, créez un repository et une liste blanche adaptés : ne transmettez jamais directement des paramètres HTTP à `WP_Query`.
+
+## AJAX : posts et formulaire
+
+`AjaxController` branche automatiquement les actions WordPress. Il n'accepte que `POST`, vérifie le nonce et renvoie des réponses JSON standardisées. Les actions sont **privées par défaut** : seul `wp_ajax_{action}` est enregistré. Une action publique doit surcharger `isPublic()` et retourner `true`.
+
+Pour toute opération privée ou d'écriture, surchargez aussi `isAuthorized()` avec les capacités et, si nécessaire, l'ID de l'objet :
+
+```php
+protected function isAuthorized(): bool
+{
+    $id = isset($_POST['post_id']) && is_scalar($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+    return $id > 0 && current_user_can('edit_post', $id);
+}
+```
+
+Un nonce WordPress protège contre certaines requêtes intersites : **ce n'est ni une authentification, ni une permission, ni une protection anti-spam suffisante**. Les visiteurs déconnectés partagent normalement le même nonce. Pour un site avec cache de pages/CDN, prévoyez la variation ou le rafraîchissement des nonces, en particulier pour les utilisateurs connectés.
+
+Deux exemples sont fournis :
+
+- `theme_posts` : recherche et pagination publiques, paramètres `page`, `per_page` (1–20), `category` (ID) et `search`. La réponse contient `html`, `page`, `pages`, `total`. La page d'accueil utilise `partials/posts-browser.twig` et son partial de liste pour illustrer recherche et « Charger plus ».
+- `contact_form` : DTO validé, honeypot, limitation basique et `wp_mail`. Les destinataires viennent des options ACF, sinon de l'adresse d'administration. Sans JavaScript, l'envoi POST retourne directement le JSON WordPress.
+
+Dans le JS du thème :
 
 ```js
-const formData = new FormData(form);
-formData.append('action', 'contact_form');
-formData.append('nonce', window.themeAjax.nonce);
+import { ajax } from './ajax.js';
 
-const response = await fetch(window.themeAjax.url, { method: 'POST', body: formData });
+const result = await ajax('theme_posts', { page: 1, per_page: 6, search: 'actualité' });
+// result.html provient d'un partial Twig échappé côté serveur.
 ```
 
-**Exemple fourni : le formulaire de contact** (`views/pages/contact.twig` → `assets/js/features/contact-form.js` → `Theme\Ajax\ContactFormAjax`) sert de modèle pour créer vos propres endpoints (favoris, filtres AJAX, panier, newsletter...).
+Le limiteur utilise les transients, ou les opérations atomiques d'un cache objet persistant compatible. Sans cache objet persistant, les transients ne garantissent pas une limite atomique en cas d'appels simultanés. Il ne fait confiance qu'à `REMOTE_ADDR` ; derrière un proxy, configurer correctement l'adresse côté serveur et ajouter un rate limiting/WAF en amont. En l'absence de `SMTP_HOST`, le thème laisse WordPress utiliser son transport par défaut ou celui d'un plugin.
 
-## Sécurité
+## Twig et sécurité
 
-Récapitulatif des protections actives (`Theme\Services\Security`, `Theme\Services\PerformanceOptimizer`, `Theme\Core\AjaxController`, DTO) :
+L'auto-échappement HTML est activé pour Timber. Les variables ordinaires, titres et URLs affichés par Twig sont échappés. Les sorties HTML produites par WordPress et les contenus d'éditeurs de confiance utilisent explicitement `|raw` dans les templates concernés (`post.content`, logo, attributs de langue). N'appliquez jamais `|raw` à une entrée utilisateur non vérifiée ; validez aussi les schémas d'URL avant de construire des liens depuis des données non fiables.
 
-| Protection | Où |
-|---|---|
-| Headers de sécurité (`HSTS`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) | `Security::addSecurityHeaders()` |
-| Désactivation de XML-RPC | `Security::disableXmlRpc()` |
-| Masquage des utilisateurs via l'API REST (`/wp/v2/users`) | `Security::disableRestUsers()` |
-| Messages d'erreur de connexion génériques (pas d'énumération de comptes) | `Security::hideLoginErrors()` |
-| Nom de session custom (dérivé des clés secrètes du site) | `Security::customizeSessionName()` |
-| Nonce obligatoire (CSRF) sur tous les endpoints AJAX | `Theme\Core\AjaxController::verifyNonce()` |
-| Sanitization systématique des entrées (DTO) | `Theme\DTO\*::fromRequest()` |
-| Honeypot anti-spam sur le formulaire de contact | `views/pages/contact.twig` + `ContactFormDTO::validate()` |
-| Rate limiting (3 tentatives / minute / IP) sur le formulaire de contact | `ContactFormAjax::guardRateLimit()` |
-| Échappement automatique des sorties | Twig (auto-escaping natif) |
-| Nonces sur les actions d'administration sensibles (duplication d'article) | `Admin\DuplicatePost` |
+`Security` ajoute des en-têtes courants ; HSTS est envoyé uniquement en HTTPS et sans `includeSubDomains`. L'API REST des utilisateurs et l'éditeur de blocs ne sont pas désactivés par défaut. Pour restreindre facultativement l'énumération anonyme des utilisateurs REST, avant `init` :
 
-**Bonnes pratiques à conserver en développant sur ce starter :**
-- Toujours passer les entrées utilisateur par un DTO avant de les utiliser.
-- Toujours étendre `AjaxController` pour un nouvel endpoint AJAX plutôt que de brancher `wp_ajax_*` à la main (sinon pas de vérification de nonce).
-- Ne jamais faire confiance à `$_GET`/`$_POST` dans un contrôleur de page : ce sont des vues, pas des points d'entrée d'action.
+```php
+add_filter('theme/security/restrict_rest_users', '__return_true');
+```
 
-## Performance
+Les anciennes personnalisations de l'administration (dont la désactivation de Gutenberg et le masquage d'ACF) sont désactivées par défaut. Si elles sont réellement souhaitées, activer `theme/admin/customizations_enabled` avant `init`, par exemple dans la closure de `config/services.php`.
 
-*(nouveau)* `Theme\Services\PerformanceOptimizer` :
+## My UI et assets
 
-- Retire le méta `generator`, les liens `RSD`/`wlwmanifest`/`shortlink`/`rel=next,prev` du `<head>`.
-- Désactive les scripts/styles d'émojis (une requête + du CSS inline en moins sur chaque page).
-- Désactive la découverte oEmbed (`wp-embed.js` non chargé si non utilisé).
-- Réduit la fréquence de l'API Heartbeat (60s) et la désactive complètement sur le front public (gardée en admin pour l'autosave/verrouillage d'édition).
+`myui` est installé depuis le dépôt Git `https://github.com/UnknownChick/my-ui` sur le commit `741e3102027fdeac56d32bf178775d90291075a6` de la branche `beta`. Le commit et le lockfile rendent le build reproductible. L'installation Git exécute le `prepare` du paquet ; cette version précise est autorisée dans `pnpm-workspace.yaml`. Lors d'une mise à jour, vérifier le code et son script `prepare`, puis mettre à jour **le commit, l'autorisation `allowBuilds` correspondante et le lockfile**.
 
-Autres optimisations déjà en place / ajoutées :
+`resources/scss/app.scss` importe `myui/scss` ainsi que les utilitaires `row` et `prose`. Configurez les tokens avec `@use 'myui/scss' with (...)`; ajoutez les styles spécifiques au site dans `resources/scss/`. `resources/js/app.js` initialise les composants My UI et les comportements propres au thème. Pour réduire le JS d'un projet, il est possible d'importer uniquement les composants My UI nécessaires.
 
-- **Cache applicatif** via `Theme\Services\Cache` (repositories, options ACF) — voir [Repositories & cache](#repositories--cache).
-- **Vite** : bundle unique par entrée, `PurgeCSS` (retire le CSS inutilisé en production), `LightningCSS` pour la minification, `autoprefixer` piloté par `browserslist`.
-- **`Theme\Services\DatabaseOptimizer`** : purge planifiée des révisions, transients expirés, commentaires spam, et `OPTIMIZE TABLE` (hook `wp_scheduled_delete`).
-- **Modèles Timber** légers : pas de requêtes N+1 cachées, `no_found_rows` utilisé dans les requêtes de repository qui n'ont pas besoin de pagination.
+La recherche AJAX détruit les instances My UI du contenu remplacé avant de réinitialiser les nouveaux éléments. La version actuelle de My UI cible des navigateurs récents : Chrome 118+, Firefox 146+ et Safari/iOS 17.4+ ; prévoyez des solutions de repli si votre public utilise des versions plus anciennes.
 
-## Options du site (ACF) & contexte global Twig
+Lucide 1 ne fournit plus les icônes de marques (`facebook`, `instagram`, `linkedin`) auparavant importées par le thème. Pour ces logos, utilisez les SVG officiels ou une bibliothèque de logos appropriée en vérifiant leurs conditions d'utilisation.
 
-Les champs déclarés dans `Theme\Fields\AdminPageOptionsFields` (page "Options du site" : contact, réseaux sociaux, destinataires des emails du formulaire de contact) sont désormais exposés **partout dans Twig** via la variable globale `site_options` (voir `Theme\Services\TimberSetup::registerGlobalContext()`) :
+Deux améliorations restent à faire dans le dépôt `my-ui` lui-même : déclarer `src/js/auto.js` comme ayant des effets de bord (un import `myui/auto` seul est actuellement supprimé par le tree-shaking) et isoler la `WeakMap` d'instances par classe de composant. Le thème contourne le premier point en appelant explicitement `initMyUI()` ; le dépôt `my-ui` n'a pas été modifié ici.
+
+Les fichiers statiques non importés par Vite gardent leur chemin :
 
 ```twig
-{{ site_options.phone }}
-{{ site_options.email }}
-{{ site_options.address }}
-{% for url in [site_options.instagram, site_options.facebook, site_options.linkedin] %}
-    {# ... #}
-{% endfor %}
+<img src="{{ asset('imgs/test.jpg') }}" alt="…">
 ```
 
-Ces valeurs sont mises en cache (1h) par `SiteOptionsRepository` et invalidées automatiquement à l'enregistrement de la page d'options — inutile de vider un cache manuellement après une modification dans l'admin.
+Les images importées depuis JS/SCSS sont, elles, traitées et versionnées par Vite. Aucun PurgeCSS automatique n'est appliqué : il pourrait supprimer les classes dynamiques de WordPress et de My UI ; configurez-le et testez ses listes d'exclusion seulement si le projet en a besoin.
 
-## Commentaires
+## Cache et performances
 
-**Correctif important** : `comments.php` chargeait par erreur `ErrorController` (page 404) au lieu d'un vrai template de commentaires — les commentaires étaient donc cassés. C'est corrigé :
+- `Cache` encapsule les transients, y compris les valeurs `false`. Les options ACF sont invalidées à l'enregistrement. Un cache objet persistant reste une configuration d'infrastructure facultative.
+- Aucun nettoyage destructif des révisions/commentaires ni `OPTIMIZE TABLE` n'est planifié par le thème. `DatabaseOptimizer::deleteExpiredTransients()` est une opération explicite utilisant l'API WordPress.
+- Les désactivations des emojis, embeds et Heartbeat sont facultatives via les filtres `theme/performance/disable_emojis`, `theme/performance/disable_embeds` et `theme/performance/tune_heartbeat`. Vérifiez les besoins des plugins avant de les activer.
+- En production, un cache des templates Twig est possible avec `TWIG_CACHE_DIR` pointant vers un dossier existant, accessible en écriture et **hors webroot**. Prévoyez son renouvellement au déploiement. Sans dossier valide, le cache Twig reste désactivé.
 
-- `comments.php` construit le contexte Timber et rend `views/partials/comments.twig` (utilise `comment_form()` / `wp_list_comments()` de WordPress pour rester compatible avec les plugins anti-spam/commentaires).
-- `views/singles/post.twig` et `views/base/single.twig` appellent désormais `{{ function('comments_template') }}` pour charger `comments.php` (WordPress ne peut inclure qu'un fichier nommé littéralement `comments.php`, jamais un `.twig`).
+## Tests
 
-## Assets, Vite & HMR
+```bash
+# À la racine Bedrock : tests unitaires PHP sans base de données
+composer test:theme
 
-- En développement (`VITE_DEV_SERVER` défini), `Theme\Services\AssetManager` charge les assets directement depuis le serveur Vite en ES modules (HMR actif, y compris rechargement complet sur modification d'un `.php`/`.twig`, voir `vite.config.js`).
-- En production, il charge `dist/style.css` et `dist/app.js` générés par `pnpm build`.
-- `Theme\Helpers\HmrHelper` centralise la détection du mode (dev/prod) et l'URL du serveur Vite.
-- `Theme\Services\TwigExtensions::asset()` permet de résoudre le bon chemin (dev ou prod) directement depuis Twig : `{{ asset('imgs/logo.svg') }}`.
-- `Theme\Services\TwigExtensions` enregistre aussi les fonctions de traduction WordPress dans Twig — **absentes par défaut de Timber v2** (correctif) : `{{ __('Texte', 'default') }}`, `{{ _e(...) }}`, `{{ _n(...) }}`, `{{ _x(...) }}`.
+# Dans le thème
+pnpm test
+pnpm check
+pnpm build
 
-## Conventions de code
+# À la racine, avec une installation WordPress locale opérationnelle
+wp eval-file web/app/themes/default/tests/integration/smoke.php --path=web/wp
+```
 
-- `declare(strict_types=1)` + `defined('ABSPATH') || die();` en tête de chaque fichier PHP du thème.
-- Indentation par tabulations (convention déjà en place dans tout le thème).
-- `phpcs.xml` (PSR-2, `composer test`) : le thème respecte déjà largement PSR-2 dans son style ; seule l'indentation par tabulations (au lieu d'espaces) diverge du preset strict — c'est une convention assumée du projet, pas une régression. Lancez `vendor/bin/phpcbf` uniquement si vous souhaitez uniformiser tout le dépôt vers des espaces.
-- PHP **8.1 minimum** requis (le thème utilise des propriétés `readonly` et des attributs natifs) — mis à jour dans `composer.json` (`"php": ">=8.1"`).
+Le smoke test lit le site et peut alimenter ses transients, mais ne modifie ni contenu ni utilisateur. La commande historique `composer test` lance toujours le PHPCS global du dépôt ; elle signale actuellement des problèmes préexistants dans des plugins et des conventions de tabulation, indépendamment de `test:theme`.
 
-## Récapitulatif des correctifs apportés
-
-| # | Modification | Pourquoi |
-|---|---|---|
-| 1 | `comments.php` chargeait `ErrorController` (bug) | Commentaires cassés sur tous les articles |
-| 2 | `{{ __(...) }}` utilisé dans `base/search.twig` sans être enregistré dans Twig | Erreur Twig sur la page de recherche |
-| 3 | Ajout des DTO (`ContactFormDTO`, `SiteOptionsDTO`) | Sanitization/validation centralisées, plus de tableaux non typés |
-| 4 | Ajout des repositories (`PostRepository`, `SiteOptionsRepository`) + `Cache` | Contrôleurs plus fins, requêtes coûteuses mises en cache |
-| 5 | Ajout de `Theme\Core\AjaxController` + `ContactFormAjax` | AJAX sécurisé (nonce) prêt à l'emploi, réutilisable |
-| 6 | `AssetManager` expose `window.themeAjax` | Permet d'appeler les endpoints AJAX en JS sans configuration manuelle |
-| 7 | Ajout de `PerformanceOptimizer` | Nettoyage du `<head>`, émojis/oEmbed/Heartbeat désactivés |
-| 8 | `ArchiveController` enrichi (`term`, `author`, `title`) | `category.php`/`tag.php`/`author.php`/`taxonomy.php`/`date.php` partagent ce contrôleur : ils avaient accès à zéro contexte spécifique |
-| 9 | `site_options` exposé globalement dans Twig | Évite de répéter `get_field(..., 'options')` partout |
-| 10 | Formulaire de contact fonctionnel (vue + JS + AJAX + SCSS) | `ContactController`/`contact.twig` étaient des coquilles vides |
-| 11 | Textdomain uniformisé sur `default` (`Security`, `DuplicatePost` utilisaient `theme`) | Cohérence des traductions |
-| 12 | `composer.json`: PHP `>=8.0` → `>=8.1` | Le code utilise déjà des propriétés `readonly` (8.1+) |
-
+Pour un projet réel, ajouter des tests d'intégration sur une base dédiée, des tests navigateur, une politique CSP adaptée, du monitoring, une sauvegarde/restauration vérifiée et une stratégie de cache/CDN tenant compte des pages personnalisées et des nonces.
