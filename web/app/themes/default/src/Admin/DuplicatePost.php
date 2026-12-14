@@ -26,7 +26,7 @@ class DuplicatePost implements Registerable
 
 	public function addRowAction(array $actions, \WP_Post $post): array
 	{
-		if (!current_user_can('edit_posts')) {
+		if (!$this->canDuplicate($post)) {
 			return $actions;
 		}
 
@@ -35,7 +35,7 @@ class DuplicatePost implements Registerable
 				'action' => self::ACTION,
 				'post'   => $post->ID,
 			], 'admin.php'),
-			self::NONCE_ACTION,
+			self::NONCE_ACTION . '_' . $post->ID,
 			self::NONCE_KEY
 		);
 
@@ -51,23 +51,24 @@ class DuplicatePost implements Registerable
 
 	public function handle(): void
 	{
-		if (empty($_GET['post'])) {
+		$postId = isset($_GET['post']) && is_scalar($_GET['post']) ? absint($_GET['post']) : 0;
+		if (!$postId) {
 			wp_die(__("Aucun article à dupliquer n'a été fourni.", 'default'));
 		}
 
-		if (!current_user_can('edit_posts')) {
-			wp_die(__("Vous n'êtes pas autorisé à dupliquer cet article.", 'default'));
-		}
-
-		if (!isset($_GET[self::NONCE_KEY]) || !wp_verify_nonce($_GET[self::NONCE_KEY], self::NONCE_ACTION)) {
+		$nonce = $_GET[self::NONCE_KEY] ?? '';
+		if (!is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), self::NONCE_ACTION . '_' . $postId)) {
 			wp_die(__('Nonce invalide.', 'default'));
 		}
 
-		$postId = absint($_GET['post']);
 		$post   = get_post($postId);
 
 		if (!$post) {
 			wp_die(__("Impossible de trouver l'article original.", 'default'));
+		}
+
+		if (!$this->canDuplicate($post)) {
+			wp_die(__("Vous n'êtes pas autorisé à dupliquer cet article.", 'default'));
 		}
 
 		$newPostId = wp_insert_post([
@@ -84,9 +85,9 @@ class DuplicatePost implements Registerable
 			'post_type'      => $post->post_type,
 			'to_ping'        => $post->to_ping,
 			'menu_order'     => $post->menu_order,
-		]);
+		], true);
 
-		if (is_wp_error($newPostId)) {
+		if (is_wp_error($newPostId) || !$newPostId) {
 			wp_die(__("La création de l'article a échoué.", 'default'));
 		}
 
@@ -103,7 +104,8 @@ class DuplicatePost implements Registerable
 
 	public function notice(): void
 	{
-		if (get_current_screen()->base !== 'edit') {
+		$screen = get_current_screen();
+		if (!$screen || $screen->base !== 'edit') {
 			return;
 		}
 
@@ -114,13 +116,24 @@ class DuplicatePost implements Registerable
 		}
 	}
 
+	private function canDuplicate(\WP_Post $post): bool
+	{
+		$type = get_post_type_object($post->post_type);
+
+		return $type !== null
+			&& current_user_can('edit_post', $post->ID)
+			&& current_user_can($type->cap->create_posts);
+	}
+
 	private function copyTaxonomies(int $postId, int $newPostId, \WP_Post $post): void
 	{
 		$taxonomies = get_object_taxonomies(get_post_type($post));
 
 		foreach ($taxonomies as $taxonomy) {
 			$terms = wp_get_object_terms($postId, $taxonomy, ['fields' => 'slugs']);
-			wp_set_object_terms($newPostId, $terms, $taxonomy);
+			if (!is_wp_error($terms)) {
+				wp_set_object_terms($newPostId, $terms, $taxonomy);
+			}
 		}
 	}
 
@@ -129,12 +142,12 @@ class DuplicatePost implements Registerable
 		$metas = get_post_meta($postId);
 
 		foreach ($metas as $key => $values) {
-			if ($key === '_wp_old_slug') {
+			if (in_array($key, ['_wp_old_slug', '_wp_old_date', '_edit_lock', '_edit_last', '_wp_trash_meta_status', '_wp_trash_meta_time'], true)) {
 				continue;
 			}
 
 			foreach ($values as $value) {
-				add_post_meta($newPostId, $key, $value);
+				add_post_meta($newPostId, $key, maybe_unserialize($value));
 			}
 		}
 	}

@@ -14,6 +14,12 @@ class Admin implements Registerable
 {
 	public function register(): void
 	{
+		// The legacy dashboard/editor restrictions are project-specific, not
+		// safe defaults for a reusable starter theme.
+		if (!apply_filters('theme/admin/customizations_enabled', false)) {
+			return;
+		}
+
 		$this->capabilities();
 		$this->cleanup();
 		$this->footer();
@@ -58,7 +64,9 @@ class Admin implements Registerable
 
 		add_action('admin_head', function (): void {
 			$screen = get_current_screen();
-			$screen->remove_help_tabs();
+			if ($screen) {
+				$screen->remove_help_tabs();
+			}
 		}, 999);
 
 		add_action('admin_menu', function (): void {
@@ -130,10 +138,17 @@ class Admin implements Registerable
 
 	private function footer(): void
 	{
-		add_action('admin_footer_text', function (): void {
+		add_filter('admin_footer_text', function (): string {
 			$theme = wp_get_theme();
 
-			echo 'Developed by <a href="'.$theme->get('AuthorURI').'" target="_blank">'.$theme->get('Author').'</a> Copyright &copy; '.date('Y').' | Theme: '.$theme->get('Name').' v'.$theme->get('Version');
+			return sprintf(
+				'Developed by <a href="%s" target="_blank" rel="noopener noreferrer">%s</a> &copy; %s | Theme: %s v%s',
+				esc_url($theme->get('AuthorURI')),
+				esc_html($theme->get('Author')),
+				esc_html(wp_date('Y')),
+				esc_html($theme->get('Name')),
+				esc_html($theme->get('Version'))
+			);
 		});
 	}
 }

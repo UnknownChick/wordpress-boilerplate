@@ -20,7 +20,9 @@ class MailService implements Registerable
 {
 	public function register(): void
 	{
-		add_action('phpmailer_init', [$this, 'configureSMTP']);
+		if (defined('SMTP_HOST') && is_string(SMTP_HOST) && SMTP_HOST !== '') {
+			add_action('phpmailer_init', [$this, 'configureSMTP']);
+		}
 	}
 
 	/**
@@ -31,15 +33,16 @@ class MailService implements Registerable
 	{
 		$phpmailer->isSMTP();
 		$phpmailer->Host       = SMTP_HOST;
-		$phpmailer->SMTPAuth   = true;
-		$phpmailer->Port       = SMTP_PORT;
-		$phpmailer->Username   = SMTP_USERNAME;
-		$phpmailer->Password   = SMTP_PASSWORD;
+		$phpmailer->SMTPAuth   = (bool) SMTP_USERNAME;
+		$phpmailer->Port       = (int) SMTP_PORT;
+		$phpmailer->Username   = (string) SMTP_USERNAME;
+		$phpmailer->Password   = (string) SMTP_PASSWORD;
 		$phpmailer->SMTPSecure = 'tls';
 
-		$phpmailer->From     = SMTP_FROM;
-		$phpmailer->FromName = SMTP_FROM_NAME;
-		$phpmailer->addReplyTo(SMTP_FROM, SMTP_FROM_NAME);
+		if (is_string(SMTP_FROM) && is_email(SMTP_FROM)) {
+			$phpmailer->From = SMTP_FROM;
+			$phpmailer->FromName = (string) SMTP_FROM_NAME;
+		}
 
 		if (defined('SMTP_DEBUG') && SMTP_DEBUG != 0) {
 			$phpmailer->SMTPDebug   = SMTP_DEBUG;
