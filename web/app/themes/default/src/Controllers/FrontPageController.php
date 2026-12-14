@@ -7,6 +7,7 @@ namespace Theme\Controllers;
 defined('ABSPATH') || die();
 
 use Theme\Core\AbstractController;
+use Theme\DTO\PostListQuery;
 use Theme\Repositories\PostRepository;
 
 class FrontPageController extends AbstractController
@@ -22,11 +23,11 @@ class FrontPageController extends AbstractController
 
 	protected function data(): array
 	{
+		$latestPosts = $this->posts->publicPage(new PostListQuery(perPage: 3));
+
 		return [
-			// Cached for 15 minutes (see PostRepository::latest()): safe to
-			// use for "recent posts" style widgets that don't need to be
-			// second-by-second accurate.
-			'latest_posts' => $this->posts->latest('post', 3),
+			'latest_posts' => $latestPosts,
+			'latest_posts_pages' => $latestPosts->query()?->max_num_pages ?? 0,
 		];
 	}
 }

@@ -36,12 +36,17 @@ abstract class AjaxController implements Registerable
 	abstract protected function action(): string;
 
 	/**
-	 * Whether logged-out visitors can call this endpoint. Wires
-	 * wp_ajax_nopriv_{action} in addition to wp_ajax_{action} when true.
+	 * Private by default. Public endpoints must opt in explicitly.
 	 */
 	protected function isPublic(): bool
 	{
-		return true;
+		return false;
+	}
+
+	/** Override with current_user_can(...) for endpoints that change data. */
+	protected function isAuthorized(): bool
+	{
+		return $this->isPublic() || is_user_logged_in();
 	}
 
 	/**
@@ -68,20 +73,47 @@ abstract class AjaxController implements Registerable
 	 */
 	public function dispatch(): void
 	{
+		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+			$this->error(__('Méthode non autorisée.', 'default'), 405);
+			return;
+		}
+
 		if (!$this->verifyNonce()) {
 			$this->error(__('Requête invalide ou expirée, veuillez rafraîchir la page.', 'default'), 403);
+			return;
+		}
+
+		if (!$this->isAuthorized()) {
+			$this->error(__('Accès non autorisé.', 'default'), 403);
+			return;
 		}
 
 		try {
-			$this->success($this->handle());
+			$data = $this->handle();
 		} catch (AjaxException $exception) {
-			$this->error($exception->getMessage(), $exception->getCode() ?: 400);
+			$status = $exception->getCode();
+			$this->error($exception->getMessage(), $status >= 400 && $status <= 599 ? $status : 400);
+			return;
+		} catch (\Throwable $exception) {
+			// Never expose exception messages or stack traces to an AJAX client.
+			error_log(defined('WP_DEBUG') && WP_DEBUG
+				? (string) $exception
+				: 'Theme AJAX [' . $this->action() . '] failed: ' . get_class($exception));
+			$this->error(__('Une erreur interne est survenue.', 'default'), 500);
+			return;
 		}
+
+		$this->success($data);
 	}
 
 	private function verifyNonce(): bool
 	{
-		$nonce = sanitize_text_field($_REQUEST[self::NONCE_FIELD] ?? '');
+		$nonce = $_POST[self::NONCE_FIELD] ?? '';
+		if (!is_string($nonce)) {
+			return false;
+		}
+
+		$nonce = sanitize_text_field(wp_unslash($nonce));
 
 		return (bool) wp_verify_nonce($nonce, self::NONCE_ACTION);
 	}

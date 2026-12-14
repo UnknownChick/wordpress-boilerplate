@@ -10,11 +10,11 @@ use Theme\Core\AjaxController;
 use Theme\Core\AjaxException;
 use Theme\DTO\ContactFormDTO;
 use Theme\Repositories\SiteOptionsRepository;
-use Theme\Services\Cache;
+use Theme\Services\RateLimiter;
 
 /**
  * Handles the contact form submission (see views/pages/contact.twig and
- * assets/js/features/contact-form.js).
+ * resources/js/contact-form.js).
  *
  * JS POSTs to admin-ajax.php?action=contact_form with a `nonce` field;
  * the SMTP transport itself is configured globally in
@@ -27,13 +27,18 @@ class ContactFormAjax extends AjaxController
 
 	public function __construct(
 		private SiteOptionsRepository $siteOptions,
-		private Cache $cache,
+		private RateLimiter $rateLimiter,
 	) {
 	}
 
 	protected function action(): string
 	{
 		return 'contact_form';
+	}
+
+	protected function isPublic(): bool
+	{
+		return true;
 	}
 
 	protected function handle(): array
@@ -85,16 +90,11 @@ class ContactFormAjax extends AjaxController
 	 */
 	private function guardRateLimit(): void
 	{
-		$ip = sanitize_text_field($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-		$key = 'contact_form_rate_' . md5($ip);
+		$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+		$ip = is_string($ip) ? $ip : 'unknown';
 
-		$attempts = (int) $this->cache->remember($key, self::RATE_LIMIT_TTL, static fn () => 0);
-
-		if ($attempts >= self::RATE_LIMIT_MAX) {
+		if (!$this->rateLimiter->allow('contact_form:' . $ip, self::RATE_LIMIT_MAX, self::RATE_LIMIT_TTL)) {
 			throw new AjaxException(__('Trop de tentatives, veuillez patienter avant de réessayer.', 'default'), 429);
 		}
-
-		$this->cache->forget($key);
-		$this->cache->remember($key, self::RATE_LIMIT_TTL, static fn () => $attempts + 1);
 	}
 }

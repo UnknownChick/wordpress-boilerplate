@@ -34,14 +34,22 @@ final class ContactFormDTO
 	 */
 	public static function fromRequest(array $data): self
 	{
+		$honeypot = $data['website'] ?? '';
+
 		return new self(
-			name: sanitize_text_field($data['name'] ?? ''),
-			email: sanitize_email($data['email'] ?? ''),
-			phone: sanitize_text_field($data['phone'] ?? ''),
-			message: sanitize_textarea_field($data['message'] ?? ''),
-			// Honeypot: a hidden field real visitors never fill in.
-			honeypot: sanitize_text_field($data['website'] ?? ''),
+			name: sanitize_text_field(self::field($data, 'name')),
+			email: sanitize_email(self::field($data, 'email')),
+			phone: sanitize_text_field(self::field($data, 'phone')),
+			message: sanitize_textarea_field(self::field($data, 'message')),
+			honeypot: is_string($honeypot) ? sanitize_text_field(wp_unslash($honeypot)) : 'invalid',
 		);
+	}
+
+	private static function field(array $data, string $key): string
+	{
+		$value = $data[$key] ?? '';
+
+		return is_string($value) ? wp_unslash($value) : '';
 	}
 
 	/**
@@ -58,17 +66,21 @@ final class ContactFormDTO
 			return $errors;
 		}
 
-		if ($this->name === '') {
+		if ($this->name === '' || $this->length($this->name) > 150) {
 			$errors['name'] = __('Le nom est requis.', 'default');
 		}
 
-		if ($this->email === '' || !is_email($this->email)) {
+		if ($this->email === '' || strlen($this->email) > 254 || !is_email($this->email)) {
 			$errors['email'] = __('Une adresse email valide est requise.', 'default');
+		}
+
+		if ($this->length($this->phone) > 50) {
+			$errors['phone'] = __('Le numéro de téléphone est trop long.', 'default');
 		}
 
 		if ($this->message === '') {
 			$errors['message'] = __('Le message est requis.', 'default');
-		} elseif (mb_strlen($this->message) > 5000) {
+		} elseif ($this->length($this->message) > 5000) {
 			$errors['message'] = __('Le message est trop long (5000 caractères maximum).', 'default');
 		}
 
@@ -78,5 +90,10 @@ final class ContactFormDTO
 	public function isValid(): bool
 	{
 		return empty($this->validate());
+	}
+
+	private function length(string $value): int
+	{
+		return function_exists('mb_strlen') ? mb_strlen($value) : strlen($value);
 	}
 }

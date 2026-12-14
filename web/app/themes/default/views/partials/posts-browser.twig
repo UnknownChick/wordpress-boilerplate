@@ -1,0 +1,14 @@
+<div data-posts-browser data-pages="{{ pages }}" data-per-page="{{ per_page }}">
+	<h2>{{ __('Derniers articles', 'default') }}</h2>
+	<form class="form" action="{{ site.home_url }}" method="get" data-posts-filter>
+		<label>{{ __('Rechercher un article', 'default') }}
+			<input type="search" name="s" maxlength="100">
+		</label>
+		<button class="btn btn--primary" type="submit">{{ __('Rechercher', 'default') }}</button>
+	</form>
+	<ul class="home__latest-posts" data-posts-results>
+		{% include 'partials/post-list-items.twig' with {posts: posts} only %}
+	</ul>
+	<button class="btn btn--primary" type="button" data-posts-more hidden>{{ __('Charger plus', 'default') }}</button>
+	<p data-posts-feedback role="status" aria-live="polite"></p>
+</div>
