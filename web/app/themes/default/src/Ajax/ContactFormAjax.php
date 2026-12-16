@@ -88,10 +88,7 @@ class ContactFormAjax extends AjaxController
 	 */
 	private function guardRateLimit(): void
 	{
-		$ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-		$ip = is_string($ip) ? $ip : 'unknown';
-
-		if (!$this->rateLimiter->allow('contact_form:' . $ip, self::RATE_LIMIT_MAX, self::RATE_LIMIT_TTL)) {
+		if (!$this->rateLimiter->allowCurrentClient('contact_form', self::RATE_LIMIT_MAX, self::RATE_LIMIT_TTL)) {
 			throw new AjaxException(__('Trop de tentatives, veuillez patienter avant de réessayer.', 'default'), 429);
 		}
 	}

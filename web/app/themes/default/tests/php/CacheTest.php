@@ -8,11 +8,19 @@ use Theme\Services\RateLimiter;
 
 final class CacheTest extends TestCase
 {
+	private array $originalServer;
+
 	protected function setUp(): void
 	{
+		$this->originalServer = $_SERVER;
 		$GLOBALS['test_transients'] = [];
 		$GLOBALS['test_object_cache'] = [];
 		$GLOBALS['test_using_object_cache'] = false;
+	}
+
+	protected function tearDown(): void
+	{
+		$_SERVER = $this->originalServer;
 	}
 
 	public function testFalseCanBeCachedAndInvalidated(): void
@@ -54,5 +62,22 @@ final class CacheTest extends TestCase
 		$limiter = new RateLimiter();
 		self::assertTrue($limiter->allow('visitor-a', 1, 60));
 		self::assertFalse($limiter->allow('visitor-a', 1, 60));
+	}
+
+	public function testClientRateLimitUsesOnlyAValidRemoteAddress(): void
+	{
+		$limiter = new RateLimiter();
+		$_SERVER['REMOTE_ADDR'] = '203.0.113.1';
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.1';
+		self::assertTrue($limiter->allowCurrentClient('posts', 1, 60));
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.2';
+		self::assertFalse($limiter->allowCurrentClient('posts', 1, 60));
+
+		$_SERVER['REMOTE_ADDR'] = '2001:db8::1';
+		self::assertTrue($limiter->allowCurrentClient('posts', 1, 60));
+		$_SERVER['REMOTE_ADDR'] = ['invalid'];
+		self::assertTrue($limiter->allowCurrentClient('posts', 1, 60));
+		$_SERVER['REMOTE_ADDR'] = 'invalid';
+		self::assertFalse($limiter->allowCurrentClient('posts', 1, 60));
 	}
 }

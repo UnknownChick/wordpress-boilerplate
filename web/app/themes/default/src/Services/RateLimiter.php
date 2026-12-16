@@ -7,6 +7,15 @@ namespace Theme\Services;
 /** Fixed-window, best-effort throttling; use infrastructure limits as well. */
 class RateLimiter
 {
+	/** Only trust REMOTE_ADDR; configure trusted proxies at the server level. */
+	public function allowCurrentClient(string $action, int $maximum, int $seconds): bool
+	{
+		$ip = $_SERVER['REMOTE_ADDR'] ?? '';
+		$ip = is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP) ? $ip : 'unknown';
+
+		return $this->allow($action . ':' . $ip, $maximum, $seconds);
+	}
+
 	public function allow(string $identifier, int $maximum, int $seconds): bool
 	{
 		$key = 'theme_rl_' . hash_hmac('sha256', $identifier, wp_salt('nonce'));
