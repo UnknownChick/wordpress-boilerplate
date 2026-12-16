@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\DTO;
 
-defined('ABSPATH') || die();
-
 /**
  * Immutable, typed representation of the "Options du site" ACF options
  * page (see Theme\Fields\Admin\PageOptionsFields).

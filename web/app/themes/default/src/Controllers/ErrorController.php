@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Controllers;
 
-defined('ABSPATH') || die();
-
 use Theme\Core\AbstractController;
 
 class ErrorController extends AbstractController

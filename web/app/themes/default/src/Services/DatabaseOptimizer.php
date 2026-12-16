@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 /** Optional maintenance; nothing is registered or deleted automatically. */
 class DatabaseOptimizer
 {

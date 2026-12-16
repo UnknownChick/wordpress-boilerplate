@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use Timber\Timber;
 use Theme\Attributes\OnHook;
 use Theme\Contracts\Registerable;

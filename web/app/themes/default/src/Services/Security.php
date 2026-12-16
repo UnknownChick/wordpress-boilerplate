@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use Theme\Contracts\Registerable;
 use WP_Error;
 use WP_REST_Request;

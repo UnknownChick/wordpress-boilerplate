@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Repositories;
 
-defined('ABSPATH') || die();
-
 use Theme\Contracts\Registerable;
 use Theme\DTO\SiteOptionsDTO;
 use Theme\Services\Cache;

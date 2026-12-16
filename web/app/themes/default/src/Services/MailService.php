@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 use Theme\Contracts\Registerable;

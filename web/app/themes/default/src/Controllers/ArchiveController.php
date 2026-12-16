@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Controllers;
 
-defined('ABSPATH') || die();
-
 use Timber\Term;
 use Timber\Timber;
 use Timber\User;

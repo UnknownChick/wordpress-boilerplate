@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Core;
 
-defined('ABSPATH') || die();
-
 class Theme
 {
 	public function __construct(private Container $container)

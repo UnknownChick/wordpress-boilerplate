@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Models;
 
-defined('ABSPATH') || die();
-
 use Timber\Post as TimberPost;
 
 /**

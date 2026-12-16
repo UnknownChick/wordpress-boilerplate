@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Shortcodes;
 
-defined('ABSPATH') || die();
-
 use WP_Post_Type;
 use Theme\Contracts\Registerable;
 

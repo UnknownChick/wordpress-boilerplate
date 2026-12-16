@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 /**
  * Thin wrapper around the WordPress transients API.
  *

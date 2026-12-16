@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\DTO;
 
-defined('ABSPATH') || die();
-
 /** The only query parameters accepted from the public posts endpoint. */
 final class PostListQuery
 {

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use Twig\Environment;
 use Twig\TwigFunction;
 use Theme\Contracts\Registerable;

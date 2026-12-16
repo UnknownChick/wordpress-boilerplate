@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 /** Reads Vite's production manifest once per request. */
 class AssetManifest
 {

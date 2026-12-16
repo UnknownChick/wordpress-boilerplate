@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use Theme\Contracts\Registerable;
 
 /**
- * Removes a few optional head tags. Feature-disabling optimizations are
- * opt-in so the block editor, embeds and plugins keep their defaults.
+ * Removes a few optional head tags. Disabling emojis, embeds or Heartbeat
+ * is opt-in so projects can choose the features they need.
  *
  * Nothing here is destructive: every piece can be safely removed if a
  * project actually needs emojis, oEmbed discovery, etc.

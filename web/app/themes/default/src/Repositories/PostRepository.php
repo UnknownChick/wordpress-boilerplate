@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Repositories;
 
-defined('ABSPATH') || die();
-
 use Theme\DTO\PostListQuery;
 use Timber\PostQuery;
 use Timber\Timber;

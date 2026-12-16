@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 /** Fixed-window, best-effort throttling; use infrastructure limits as well. */
 class RateLimiter
 {

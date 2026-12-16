@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use Theme\Contracts\Registerable;
 use Theme\Core\AjaxController;
 use Theme\Helpers\HmrHelper;

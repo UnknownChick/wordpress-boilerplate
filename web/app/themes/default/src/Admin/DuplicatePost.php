@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Admin;
 
-defined('ABSPATH') || die();
-
 use Theme\Attributes\Condition;
 use Theme\Contracts\Registerable;
 
