@@ -58,7 +58,9 @@ default/
 └── vite.config.js, pnpm-workspace.yaml
 ```
 
-Les anciens composants dans `assets/js/` et `assets/scss/` sont conservés comme **code historique non importé** ; le build actuel utilise `resources/` et `myui`. Ils peuvent être retirés après comparaison visuelle et vérification de vos éventuelles intégrations. Les images et polices statiques de `assets/` restent disponibles.
+Les composants partagés proviennent de `myui` ; `resources/` contient uniquement le code et les styles propres au site. `assets/` conserve les images et polices statiques.
+
+Les anciennes implémentations non chargées de comparaison d'images, de galerie et d'affichage de mot de passe ont été retirées. Elles ne sont pas incluses dans la version actuelle de `myui`, mais restent consultables dans l'historique Git si nécessaire.
 
 ## Contrôleurs et services
 
@@ -146,15 +148,17 @@ Le limiteur utilise les transients, ou les opérations atomiques d'un cache obje
 
 ## Twig et sécurité
 
+Les classes de `src/` sont chargées par Composer sans garde `ABSPATH` ; leurs méthodes qui utilisent WordPress nécessitent toujours son initialisation. Les gardes restent sur les fichiers d'entrée `functions.php` et `comments.php`. En production, interdire au niveau du serveur HTTP l'accès direct aux répertoires internes du thème (`src/`, `config/`, `tests/`) et désactiver l'affichage des erreurs PHP.
+
 L'auto-échappement HTML est activé pour Timber. Les variables ordinaires, titres et URLs affichés par Twig sont échappés. Les sorties HTML produites par WordPress et les contenus d'éditeurs de confiance utilisent explicitement `|raw` dans les templates concernés (`post.content`, logo, attributs de langue). N'appliquez jamais `|raw` à une entrée utilisateur non vérifiée ; validez aussi les schémas d'URL avant de construire des liens depuis des données non fiables.
 
-`Security` ajoute des en-têtes courants ; HSTS est envoyé uniquement en HTTPS et sans `includeSubDomains`. L'API REST des utilisateurs et l'éditeur de blocs ne sont pas désactivés par défaut. Pour restreindre facultativement l'énumération anonyme des utilisateurs REST, avant `init` :
+`Security` ajoute des en-têtes courants ; HSTS est envoyé uniquement en HTTPS et sans `includeSubDomains`. L'API REST des utilisateurs n'est pas restreinte par défaut. Pour restreindre facultativement l'énumération anonyme des utilisateurs REST, avant `init` :
 
 ```php
 add_filter('theme/security/restrict_rest_users', '__return_true');
 ```
 
-Les anciennes personnalisations de l'administration (dont la désactivation de Gutenberg et le masquage d'ACF) sont désactivées par défaut. Si elles sont réellement souhaitées, activer `theme/admin/customizations_enabled` avant `init`, par exemple dans la closure de `config/services.php`.
+Les personnalisations de `Theme\Admin\Admin` sont actives dans l'administration : elles incluent notamment la désactivation de Gutenberg, le masquage de l'interface ACF et le nettoyage du tableau de bord. Pour les désactiver, enregistrer `add_filter('theme/admin/customizations_enabled', '__return_false')` avant `init`, par exemple dans la closure de `config/services.php`. Le masquage des menus ne modifie pas les permissions des utilisateurs.
 
 ## My UI et assets
 
