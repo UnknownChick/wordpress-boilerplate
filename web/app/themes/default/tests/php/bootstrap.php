@@ -24,12 +24,21 @@ $GLOBALS['test_capabilities'] = [];
 $GLOBALS['test_condition'] = false;
 $GLOBALS['test_environment'] = 'development';
 $GLOBALS['test_post_types'] = [];
+$GLOBALS['test_is_admin'] = false;
+$GLOBALS['test_user_roles'] = [];
+$GLOBALS['test_removed_menu_pages'] = [];
+$GLOBALS['test_removed_submenu_pages'] = [];
+$GLOBALS['test_removed_meta_boxes'] = [];
+$GLOBALS['test_removed_post_type_support'] = [];
 
 function __(string $message, string $domain = ''): string { return $message; }
+function __return_false(): bool { return false; }
 function get_option(string $key): mixed { return $key === 'blog_charset' ? 'UTF-8' : false; }
 function is_utf8_charset(): bool { return true; }
+function is_admin(): bool { return $GLOBALS['test_is_admin']; }
 function is_user_logged_in(): bool { return $GLOBALS['test_logged_in']; }
 function current_user_can(string $capability, mixed ...$args): bool { return $GLOBALS['test_capabilities'][$capability] ?? false; }
+function wp_get_current_user(): object { return (object) ['roles' => $GLOBALS['test_user_roles']]; }
 function wp_verify_nonce(string $nonce, string $action): int|false { return $nonce === 'valid' ? 1 : false; }
 function wp_salt(string $scheme): string { return 'unit-test-salt'; }
 function wp_get_environment_type(): string { return $GLOBALS['test_environment']; }
@@ -38,6 +47,10 @@ function wp_test_condition(): bool { return $GLOBALS['test_condition']; }
 function get_theme_file_path(string $file): string { return $GLOBALS['test_theme_directory'] . '/' . $file; }
 function get_theme_file_uri(string $file): string { return 'https://example.test/theme/' . $file; }
 function register_post_type(string $key, array $options): void { $GLOBALS['test_post_types'][$key] = $options; }
+function remove_menu_page(string $slug): void { $GLOBALS['test_removed_menu_pages'][] = $slug; }
+function remove_submenu_page(string $parent, string $slug): void { $GLOBALS['test_removed_submenu_pages'][] = [$parent, $slug]; }
+function remove_meta_box(string $id, string $screen, string $context): void { $GLOBALS['test_removed_meta_boxes'][] = [$id, $screen, $context]; }
+function remove_post_type_support(string $type, string $feature): void { $GLOBALS['test_removed_post_type_support'][] = [$type, $feature]; }
 
 function get_transient(string $key): mixed
 {

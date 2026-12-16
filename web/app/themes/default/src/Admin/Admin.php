@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace Theme\Admin;
 
-defined('ABSPATH') || die();
-
 use Theme\Attributes\Condition;
 use Theme\Contracts\Registerable;
+
+use function in_array;
 
 #[Condition('is_admin')]
 class Admin implements Registerable
 {
 	public function register(): void
 	{
-		// The legacy dashboard/editor restrictions are project-specific, not
-		// safe defaults for a reusable starter theme.
-		if (!apply_filters('theme/admin/customizations_enabled', false)) {
+		// Allow projects to opt out before init without disabling this service by default.
+		if (!apply_filters('theme/admin/customizations_enabled', true)) {
 			return;
 		}
 
@@ -27,9 +26,9 @@ class Admin implements Registerable
 
 	private function capabilities(): void
 	{
-		add_action('admin_menu', function ():void {
+		add_action('admin_menu', function (): void {
 			$user = wp_get_current_user();
-			if (current_user_can('editor')) {
+			if (in_array('editor', $user->roles, true)) {
 				remove_menu_page('edit.php?post_type=page');
 				remove_menu_page('tools.php');
 			}
@@ -39,6 +38,7 @@ class Admin implements Registerable
 	private function cleanup(): void
 	{
 		add_filter('acf/settings/show_admin', '__return_false', 999);
+		remove_action('admin_enqueue_scripts', '_wp_customize_loader_settings');
 
 		add_action('admin_bar_menu', function ($wp_admin_bar): void {
 			$wp_admin_bar->remove_node('contribute');
@@ -47,19 +47,17 @@ class Admin implements Registerable
 			$wp_admin_bar->remove_node('wp-logo');
 		}, 999);
 
-		add_action('admin_init', function (): void {
+		add_action('add_meta_boxes', function (): void {
 			remove_meta_box('postcustom', 'post', 'normal');
 			remove_meta_box('postcustom', 'page', 'normal');
 			//remove_meta_box('slugdiv', 'post', 'normal');
 			//remove_meta_box('slugdiv', 'page', 'normal');
+		}, 999);
 
+		add_action('admin_init', function (): void {
 			remove_post_type_support('post', 'trackbacks');
 			remove_post_type_support('page', 'trackbacks');
 			remove_post_type_support('page', 'author');
-
-			remove_action('plugins_loaded', '_wp_customize_include');
-			remove_action('admin_menu', 'customize_register', 999);
-			remove_action('admin_enqueue_scripts', '_wp_customize_loader_settings', 11);
 		}, 999);
 
 		add_action('admin_head', function (): void {
