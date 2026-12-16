@@ -1,4 +1,8 @@
 // Site-specific layout only. Shared components and tokens belong in My UI.
+[hidden]:not([hidden='until-found']) {
+	display: none !important;
+}
+
 .header {
 	position: sticky;
 	top: 0;
@@ -57,7 +61,7 @@ html:not(.js) .header .dropdown__toggle {
 
 html:not(.js) .header .dropdown__content {
 	position: static;
-	op: auto;
+	top: auto;
 	right: auto;
 	opacity: 1;
 	visibility: visible;
