@@ -1,11 +1,10 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test';
-import { Dropdown, initMyUI } from 'myui';
+import { Dropdown, initMyUI, Tooltip } from 'myui';
 import { destroyMyUI } from '../../resources/js/myui-lifecycle.js';
 
 describe('My UI integration', () => {
 	afterEach(() => {
-		const element = document.querySelector('.dropdown');
-		if (element) Dropdown.getInstance(element)?.destroy();
+		destroyMyUI(document.body);
 		document.body.innerHTML = '';
 	});
 
@@ -30,5 +29,18 @@ describe('My UI integration', () => {
 		expect(Dropdown.getInstance(element)).toBeDefined();
 		destroyMyUI(document.querySelector('#results'));
 		expect(Dropdown.getInstance(element)).toBeUndefined();
+	});
+
+	it('keeps different component instances separate on the same element', () => {
+		document.body.innerHTML =
+			'<div class="dropdown" data-tooltip="Help"><button class="dropdown__toggle">Menu</button><div class="dropdown__content"></div></div>';
+		initMyUI({ theme: false });
+		const element = document.querySelector('.dropdown');
+		const dropdown = Dropdown.getInstance(element);
+		const tooltip = Tooltip.getInstance(element);
+		expect(dropdown).toBeInstanceOf(Dropdown);
+		expect(tooltip).toBeInstanceOf(Tooltip);
+		dropdown.destroy();
+		expect(Tooltip.getInstance(element)).toBe(tooltip);
 	});
 });

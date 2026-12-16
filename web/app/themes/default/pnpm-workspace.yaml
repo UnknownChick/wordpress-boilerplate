@@ -6,4 +6,4 @@ overrides:
   vitest@*: 5.1.2
 allowBuilds:
   '@parcel/watcher': true
-  'myui@https://codeload.github.com/UnknownChick/my-ui/tar.gz/741e3102027fdeac56d32bf178775d90291075a6': true
+  'myui@https://codeload.github.com/UnknownChick/my-ui/tar.gz/c4ad99cb176d5125cf3fe114ebaf70e9b6e45624': true
