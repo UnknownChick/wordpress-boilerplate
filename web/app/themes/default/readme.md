@@ -132,8 +132,8 @@ Un nonce WordPress protège contre certaines requêtes intersites : **ce n'est n
 
 Deux exemples sont fournis :
 
-- `theme_posts` : recherche et pagination publiques, paramètres `page`, `per_page` (1–20), `category` (ID) et `search`. La réponse contient `html`, `page`, `pages`, `total`. La page d'accueil utilise `partials/posts-browser.twig` et son partial de liste pour illustrer recherche et « Charger plus ».
-- `contact_form` : DTO validé, honeypot, limitation basique et `wp_mail`. Les destinataires viennent des options ACF, sinon de l'adresse d'administration. Sans JavaScript, l'envoi POST retourne directement le JSON WordPress.
+- `theme_posts` : recherche et pagination publiques, paramètres `page`, `per_page` (1–20), `category` (ID) et `search`, avec une limite de 60 requêtes par minute et par IP. La réponse contient `html`, `page`, `pages`, `total`. La page d'accueil utilise `partials/posts-browser.twig` et son partial de liste pour illustrer recherche et « Charger plus ».
+- `contact_form` : DTO validé, honeypot, limite de 3 tentatives par minute et par IP, et `wp_mail`. Les destinataires viennent des options ACF, sinon de l'adresse d'administration. Sans JavaScript, l'envoi POST retourne directement le JSON WordPress.
 
 Dans le JS du thème :
 
@@ -148,7 +148,15 @@ Le limiteur utilise les transients, ou les opérations atomiques d'un cache obje
 
 ## Twig et sécurité
 
-Les classes de `src/` sont chargées par Composer sans garde `ABSPATH` ; leurs méthodes qui utilisent WordPress nécessitent toujours son initialisation. Les gardes restent sur les fichiers d'entrée `functions.php` et `comments.php`. En production, interdire au niveau du serveur HTTP l'accès direct aux répertoires internes du thème (`src/`, `config/`, `tests/`) et désactiver l'affichage des erreurs PHP.
+Les classes de `src/` sont chargées par Composer sans garde `ABSPATH` ; leurs méthodes qui utilisent WordPress nécessitent toujours son initialisation. Les gardes restent sur les fichiers d'entrée `functions.php` et `comments.php`.
+
+En production, bloquer l'accès HTTP direct aux répertoires internes (`src/`, `config/`, `tests/` et `node_modules/`) et désactiver l'affichage des erreurs PHP **au niveau du serveur**, y compris avant le chargement de WordPress :
+
+- **Apache/LiteSpeed** : les fichiers `.htaccess` du thème protègent `src/`, `config/` et `tests/` si `AllowOverride` autorise les règles d'accès. `node_modules/` est aussi bloqué lorsque `mod_rewrite` est actif. Ne déployez pas `node_modules/` en production.
+- **Nginx** : inclure `deploy/nginx/theme-internals.conf` dans le bloc `server`, avant les locations PHP regex, et adapter le chemin si le thème est renommé. Nginx et le serveur PHP intégré n'appliquent pas les `.htaccess`.
+- **PHP/FPM** : intégrer les valeurs de `deploy/php/production.ini.example` à la configuration de production ; ce fichier d'exemple n'est pas appliqué automatiquement. Conserver les journaux d'erreurs hors d'accès public.
+
+Vérifier ces règles sur l'hébergement réel. Le test Apache local ci-dessous couvre les règles avec et sans `mod_rewrite`, mais pas la configuration Nginx ou PHP de votre hébergeur.
 
 L'auto-échappement HTML est activé pour Timber. Les variables ordinaires, titres et URLs affichés par Twig sont échappés. Les sorties HTML produites par WordPress et les contenus d'éditeurs de confiance utilisent explicitement `|raw` dans les templates concernés (`post.content`, logo, attributs de langue). N'appliquez jamais `|raw` à une entrée utilisateur non vérifiée ; validez aussi les schémas d'URL avant de construire des liens depuis des données non fiables.
 
@@ -162,7 +170,7 @@ Les personnalisations de `Theme\Admin\Admin` sont actives dans l'administration 
 
 ## My UI et assets
 
-`myui` est installé depuis le dépôt Git `https://github.com/UnknownChick/my-ui` sur le commit `741e3102027fdeac56d32bf178775d90291075a6` de la branche `beta`. Le commit et le lockfile rendent le build reproductible. L'installation Git exécute le `prepare` du paquet ; cette version précise est autorisée dans `pnpm-workspace.yaml`. Lors d'une mise à jour, vérifier le code et son script `prepare`, puis mettre à jour **le commit, l'autorisation `allowBuilds` correspondante et le lockfile**.
+`myui` est installé depuis le dépôt Git `https://github.com/UnknownChick/my-ui` sur le tag `v0.1.0-beta.1` ; le lockfile fixe le commit `c4ad99cb176d5125cf3fe114ebaf70e9b6e45624`. L'installation Git exécute le `prepare` du paquet ; ce commit précis est autorisé dans `pnpm-workspace.yaml`. Lors d'une mise à jour, vérifier le code et son script `prepare`, puis mettre à jour **le tag, l'autorisation `allowBuilds` correspondante et le lockfile**.
 
 `resources/scss/app.scss` importe `myui/scss` ainsi que les utilitaires `row` et `prose`. Configurez les tokens avec `@use 'myui/scss' with (...)`; ajoutez les styles spécifiques au site dans `resources/scss/`. `resources/js/app.js` initialise les composants My UI et les comportements propres au thème. Pour réduire le JS d'un projet, il est possible d'importer uniquement les composants My UI nécessaires.
 
@@ -170,7 +178,7 @@ La recherche AJAX détruit les instances My UI du contenu remplacé avant de ré
 
 Lucide 1 ne fournit plus les icônes de marques (`facebook`, `instagram`, `linkedin`) auparavant importées par le thème. Pour ces logos, utilisez les SVG officiels ou une bibliothèque de logos appropriée en vérifiant leurs conditions d'utilisation.
 
-Deux améliorations restent à faire dans le dépôt `my-ui` lui-même : déclarer `src/js/auto.js` comme ayant des effets de bord (un import `myui/auto` seul est actuellement supprimé par le tree-shaking) et isoler la `WeakMap` d'instances par classe de composant. Le thème contourne le premier point en appelant explicitement `initMyUI()` ; le dépôt `my-ui` n'a pas été modifié ici.
+Cette version corrige la conservation de `myui/auto` au bundling et isole les instances de chaque classe de composant. Des tests vérifient également ces deux comportements depuis le thème consommateur.
 
 Les fichiers statiques non importés par Vite gardent leur chemin :
 
@@ -198,10 +206,37 @@ pnpm test
 pnpm check
 pnpm build
 
+# À la racine, après le build : règles Apache avec et sans mod_rewrite
+bash web/app/themes/default/tests/server/apache-security.sh
+APACHE_TEST_NO_REWRITE=1 bash web/app/themes/default/tests/server/apache-security.sh
+
 # À la racine, avec une installation WordPress locale opérationnelle
 wp eval-file web/app/themes/default/tests/integration/smoke.php --path=web/wp
 ```
 
-Le smoke test lit le site et peut alimenter ses transients, mais ne modifie ni contenu ni utilisateur. La commande historique `composer test` lance toujours le PHPCS global du dépôt ; elle signale actuellement des problèmes préexistants dans des plugins et des conventions de tabulation, indépendamment de `test:theme`.
+Le smoke test lit le site et peut alimenter ses transients, mais ne modifie ni contenu ni utilisateur. La commande historique `composer test` lance toujours le PHPCS global du dépôt ; elle signale actuellement des problèmes préexistants dans des plugins et des conventions de tabulation, indépendamment de `test:theme`. Le workflow `.github/workflows/reliability.yml` exécute les tests ciblés, le build, les contrôles Apache et les tests WordPress/navigateur sur MariaDB isolée.
 
-Pour un projet réel, ajouter des tests d'intégration sur une base dédiée, des tests navigateur, une politique CSP adaptée, du monitoring, une sauvegarde/restauration vérifiée et une stratégie de cache/CDN tenant compte des pages personnalisées et des nonces.
+### Parcours navigateur sur une base isolée
+
+Ne jamais utiliser la base du site de développement ou de production. Préparer une **base locale vide** nommée `wp_e2e_*` et un compte SQL limité à cette base, puis configurer explicitement l'environnement avant de lancer le script :
+
+```bash
+export WP_E2E_TESTING=1 WP_E2E_ALLOW_DB_WRITES=1
+export WP_ENV=local WP_ENVIRONMENT_TYPE=local
+export DB_NAME=wp_e2e_local DB_USER=wp_e2e DB_PASSWORD=test_only DB_HOST=localhost DATABASE_URL=''
+export WP_HOME=http://127.0.0.1:18750 WP_SITEURL=http://127.0.0.1:18750/wp
+export E2E_ADMIN_USER=e2e-admin E2E_ADMIN_PASSWORD=test-only-password
+
+# À la racine Bedrock : refuse une base non vide ou différente de DB_NAME.
+bash tests/ci/setup-wordpress.sh
+
+# Dans le thème
+cd web/app/themes/default
+pnpm exec playwright install --with-deps --only-shell chromium
+pnpm build
+pnpm test:e2e
+```
+
+Le script installe WordPress et crée du contenu uniquement dans cette base vide. Playwright démarre son propre serveur HTTP local, refuse de réutiliser un serveur existant, utilise des clés de test et bloque l'envoi réel d'emails. Les traces d'échec sont enregistrées dans `test-results/`, ignoré par Git.
+
+Pour un projet réel, compléter par une politique CSP adaptée, du monitoring, une sauvegarde/restauration vérifiée et une stratégie de cache/CDN tenant compte des pages personnalisées et des nonces.
