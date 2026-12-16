@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use Theme\Contracts\Registerable;
 
 /**
- * Frontend performance hardening: strips WordPress' default head bloat,
- * disables unused core features and slims down the Heartbeat API.
+ * Removes a few optional head tags. Disabling emojis, embeds or Heartbeat
+ * is opt-in so projects can choose the features they need.
  *
  * Nothing here is destructive: every piece can be safely removed if a
  * project actually needs emojis, oEmbed discovery, etc.
@@ -20,9 +18,16 @@ class PerformanceOptimizer implements Registerable
 	public function register(): void
 	{
 		$this->cleanHead();
-		$this->disableEmojis();
-		$this->disableEmbeds();
-		$this->tuneHeartbeat();
+
+		if (apply_filters('theme/performance/disable_emojis', false)) {
+			$this->disableEmojis();
+		}
+		if (apply_filters('theme/performance/disable_embeds', false)) {
+			$this->disableEmbeds();
+		}
+		if (apply_filters('theme/performance/tune_heartbeat', false)) {
+			$this->tuneHeartbeat();
+		}
 	}
 
 	/**
@@ -35,7 +40,6 @@ class PerformanceOptimizer implements Registerable
 		remove_action('wp_head', 'wp_generator');
 		remove_action('wp_head', 'wp_shortlink_wp_head');
 		remove_action('wp_head', 'adjacent_posts_rel_link_wp_head');
-		remove_action('wp_head', 'rest_output_link_wp_head');
 
 		add_filter('the_generator', '__return_empty_string');
 	}

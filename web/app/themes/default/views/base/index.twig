@@ -1,5 +1,13 @@
 {% extends 'base.twig' %}
 
 {% block content %}
-    <p>Index</p>
+	<section class="py-5">
+		<div class="row row--lg">
+			<div class="col prose">
+				<h1>{{ __('Articles', 'default') }}</h1>
+				<ul>{% include 'partials/post-list-items.twig' with {posts: posts} only %}</ul>
+				{{ function('the_posts_pagination') }}
+			</div>
+		</div>
+	</section>
 {% endblock %}

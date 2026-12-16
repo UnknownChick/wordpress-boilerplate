@@ -23,27 +23,29 @@
 				{#
 					Submitted via fetch() to admin-ajax.php (action=contact_form),
 					handled by Theme\Ajax\ContactFormAjax.
-					See assets/js/features/contact-form.js.
+					See resources/js/contact-form.js.
 				#}
-				<form class="form" data-contact-form novalidate>
+				<form class="form" action="{{ function('admin_url', 'admin-ajax.php') }}" method="post" data-contact-form>
+					<input type="hidden" name="action" value="contact_form">
+					<input type="hidden" name="nonce" value="{{ function('wp_create_nonce', 'theme_ajax') }}">
 					<div class="form__group">
 						<label class="form__label" for="contact-name">{{ __('Nom', 'default') }}</label>
-						<input class="form__input" type="text" id="contact-name" name="name" autocomplete="name" required>
+						<input class="form__input" type="text" id="contact-name" name="name" autocomplete="name" maxlength="150" required>
 					</div>
 
 					<div class="form__group">
 						<label class="form__label" for="contact-email">{{ __('Email', 'default') }}</label>
-						<input class="form__input" type="email" id="contact-email" name="email" autocomplete="email" required>
+						<input class="form__input" type="email" id="contact-email" name="email" autocomplete="email" maxlength="254" required>
 					</div>
 
 					<div class="form__group">
-						<label class="form__label" for="contact-phone">{{ __('T\u00e9l\u00e9phone', 'default') }}</label>
-						<input class="form__input" type="tel" id="contact-phone" name="phone" autocomplete="tel">
+						<label class="form__label" for="contact-phone">{{ __('Téléphone', 'default') }}</label>
+						<input class="form__input" type="tel" id="contact-phone" name="phone" autocomplete="tel" maxlength="50">
 					</div>
 
 					<div class="form__group">
 						<label class="form__label" for="contact-message">{{ __('Message', 'default') }}</label>
-						<textarea class="form__input" id="contact-message" name="message" rows="5" required></textarea>
+						<textarea class="form__input" id="contact-message" name="message" rows="5" maxlength="5000" required></textarea>
 					</div>
 
 					{# Honeypot: hidden from real visitors via CSS, bots tend to fill every field. #}

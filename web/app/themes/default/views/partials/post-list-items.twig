@@ -1,0 +1,5 @@
+{% for post in posts %}
+	<li><a href="{{ post.link }}">{{ post.title }}</a></li>
+{% else %}
+	<li>{{ __('Aucun article trouvé.', 'default') }}</li>
+{% endfor %}

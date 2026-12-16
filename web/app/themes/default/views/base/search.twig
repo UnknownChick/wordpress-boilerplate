@@ -11,10 +11,11 @@
 						{% for post in posts %}
 							<li>
 								<a href="{{ post.link }}">{{ post.title }}</a>
-								<p>{{ post.summary(120) }}</p>
+								{% if post.post_excerpt %}<p>{{ post.post_excerpt|striptags|slice(0, 120) }}</p>{% endif %}
 							</li>
 						{% endfor %}
 					</ul>
+					{{ function('the_posts_pagination') }}
 				{% else %}
 					<p>{{ __('Aucun résultat trouvé.', 'default') }}</p>
 				{% endif %}

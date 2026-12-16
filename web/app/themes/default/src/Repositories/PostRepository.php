@@ -4,54 +4,53 @@ declare(strict_types=1);
 
 namespace Theme\Repositories;
 
-defined('ABSPATH') || die();
-
+use Theme\DTO\PostListQuery;
 use Timber\PostQuery;
 use Timber\Timber;
-use Theme\Services\Cache;
 
-/**
- * Centralizes post queries so controllers stay thin.
- *
- * The current request's main query (archives, search...) is never
- * cached here since it depends on pagination/filters, but "secondary"
- * queries (related posts, homepage widgets, sidebars...) are — this is
- * where you save real database round-trips on a busy site.
- */
+/** Queries content without caching a user-dependent Timber object in a transient. */
 class PostRepository
 {
-	public function __construct(private Cache $cache)
-	{
-	}
-
-	/**
-	 * Posts for the current main query (archive, search, ...).
-	 */
 	public function fromMainQuery(): PostQuery
 	{
 		return Timber::get_posts();
 	}
 
 	/**
-	 * Cached "latest N posts of a type" query, useful for homepage
-	 * sections, related posts, sidebars, etc.
+	 * WordPress caches query results itself, including invalidation on content changes.
 	 *
-	 * @param string $postType Post type to query.
-	 * @param int $count Number of posts to return.
-	 * @param array<string, mixed> $extraArgs Extra WP_Query args merged in.
-	 * @return PostQuery Cached query result.
+	 * @param array<string, mixed> $extraArgs Trusted, server-side WP_Query arguments.
 	 */
 	public function latest(string $postType = 'post', int $count = 5, array $extraArgs = []): PostQuery
 	{
-		$cacheKey = 'posts_latest_' . md5($postType . $count . serialize($extraArgs));
+		return Timber::get_posts(array_merge($extraArgs, [
+			'post_type' => $postType,
+			'posts_per_page' => max(1, $count),
+			'post_status' => 'publish',
+			'no_found_rows' => true,
+		]));
+	}
 
-		return $this->cache->remember($cacheKey, 15 * MINUTE_IN_SECONDS, function () use ($postType, $count, $extraArgs) {
-			return Timber::get_posts(array_merge([
-				'post_type' => $postType,
-				'posts_per_page' => $count,
-				'post_status' => 'publish',
-				'no_found_rows' => true,
-			], $extraArgs));
-		});
+	/** Only public, non-password-protected posts can be returned by this query. */
+	public function publicPage(PostListQuery $query): PostQuery
+	{
+		$args = [
+			'post_type' => 'post',
+			'post_status' => 'publish',
+			'has_password' => false,
+			'posts_per_page' => $query->perPage,
+			'paged' => $query->page,
+			'ignore_sticky_posts' => true,
+		];
+
+		if ($query->category > 0) {
+			$args['cat'] = $query->category;
+		}
+
+		if ($query->search !== '') {
+			$args['s'] = $query->search;
+		}
+
+		return Timber::get_posts($args);
 	}
 }

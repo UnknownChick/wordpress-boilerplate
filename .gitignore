@@ -21,6 +21,7 @@ web/wp
 
 # Composer
 /vendor
+/.phpunit.cache/
 web/app/vendor
 
 # WP-CLI

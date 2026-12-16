@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 use Timber\Timber;
 use Theme\Attributes\OnHook;
 use Theme\Contracts\Registerable;
 use Theme\Models\Page;
 use Theme\Models\Post;
 use Theme\Repositories\SiteOptionsRepository;
+use function Env\env;
 
 #[OnHook('after_setup_theme')]
 class TimberSetup implements Registerable
@@ -22,10 +21,25 @@ class TimberSetup implements Registerable
 
 	public function register(): void
 	{
+		add_filter('timber/twig/environment/options', [$this, 'twigOptions']);
 		Timber::init();
 
 		$this->registerClassMap();
 		$this->registerGlobalContext();
+	}
+
+	/** @param array<string, mixed> $options */
+	public function twigOptions(array $options): array
+	{
+		$options['autoescape'] = 'html';
+		$cacheDirectory = env('TWIG_CACHE_DIR');
+
+		if (wp_get_environment_type() === 'production' && is_string($cacheDirectory)
+			&& is_dir($cacheDirectory) && is_writable($cacheDirectory)) {
+			$options['cache'] = $cacheDirectory;
+		}
+
+		return $options;
 	}
 
 	/**

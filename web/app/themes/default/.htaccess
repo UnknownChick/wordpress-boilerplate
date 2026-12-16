@@ -1,0 +1,6 @@
+# Block internal source and development dependencies on Apache/LiteSpeed.
+# Vite serves development assets independently from its own server.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:src|config|tests|node_modules)(?:/|$) - [F,NC,L]
+</IfModule>

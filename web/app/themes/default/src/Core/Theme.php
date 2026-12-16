@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Core;
 
-defined('ABSPATH') || die();
-
-use Theme\Contracts\Registerable;
-
 class Theme
 {
 	public function __construct(private Container $container)
@@ -19,15 +15,16 @@ class Theme
 	 */
 	public function boot(): void
 	{
+		$configure = require get_template_directory() . '/config/services.php';
+		$configure($this->container);
+
 		$classes = ClassDiscovery::find(
 			get_template_directory() . '/src',
 			'Theme'
 		);
 
 		foreach ($classes as $class) {
-			/** @var Registerable $instance */
-			$instance = $this->container->get($class);
-			ClassDiscovery::boot($class, $instance);
+			ClassDiscovery::boot($class, $this->container);
 		}
 	}
 }

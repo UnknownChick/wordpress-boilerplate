@@ -1,0 +1,4 @@
+; Load in the production PHP/FPM configuration, not only in WordPress.
+display_errors = Off
+display_startup_errors = Off
+log_errors = On

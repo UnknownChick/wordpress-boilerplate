@@ -1,45 +1,51 @@
 <header class="header" id="site-header">
 	<div class="header__container">
-		<a class="header__logo" href="{{ site.home_url }}">
-			<img src="{{ asset('imgs/') }}" alt="Logo">
-		</a>
+		{% if function('has_custom_logo') %}
+			<div class="header__logo">{{ function('get_custom_logo')|raw }}</div>
+		{% else %}
+			<a class="header__logo" href="{{ site.home_url }}">{{ site.name }}</a>
+		{% endif %}
 
 		<nav
 			class="header__menu"
 			id="header-nav"
 			aria-label="Navigation principale"
-			inert
 		>
 			<menu class="header__menu__wrapper">
 				{% for item in menu.items %}
 					<li>
-						{% if item.link != '' %}
+					{% if not item.children %}
 							<a
 								class="header__menu__links"
 								href="{{ item.link }}"
-								{{ item.is_target_blank ? 'target="_blank" rel="noopener noreferrer"' }}
+								{% if item.is_target_blank %}target="_blank" rel="noopener noreferrer"{% endif %}
 							>{{ item.title }}</a>
-						{% else %}
-							<div class="dropdown dropdown--br">
-								<button
-									class="header__menu__links dropdown__toggle flex-row-align-center"
+					{% else %}
+						<div class="dropdown dropdown--br">
+							<span class="header__submenu-label">{{ item.title }}</span>
+							<button
+								type="button"
+								class="header__menu__links dropdown__toggle flex-row-align-center"
 									aria-expanded="false"
 									aria-haspopup="true"
 								>
 									{{ item.title }}
 
-									<div class="dropdown__toggle__icon ml-0p5" aria-hidden="true">
-										<i data-lucide="chevron-down"></i>
-									</div>
+								<span class="dropdown__toggle__icon ml-0p5" aria-hidden="true">
+									<i data-lucide="chevron-down"></i>
+								</span>
 								</button>
 
 								{% if item.children %}
-									<menu class="dropdown__content" role="menu">
+								<menu class="dropdown__content" role="menu">
+									{% if item.link and item.link != '#' %}
+										<li role="none"><a href="{{ item.link }}" {% if item.is_target_blank %}target="_blank" rel="noopener noreferrer"{% endif %} role="menuitem">{{ item.title }}</a></li>
+										{% endif %}
 										{% for child in item.children %}
 											<li role="none">
 												<a
 													href="{{ child.link }}"
-													{{ item.is_target_blank ? 'target="_blank" rel="noopener noreferrer"' }}
+													{% if child.is_target_blank %}target="_blank" rel="noopener noreferrer"{% endif %}
 													role="menuitem"
 												>{{ child.title }}</a>
 											</li>
@@ -56,6 +62,7 @@
 		<div class="header__overlay" aria-hidden="true"></div>
 
 		<button
+			type="button"
 			class="header__toggle"
 			aria-label="Ouvrir le menu"
 			aria-expanded="false"

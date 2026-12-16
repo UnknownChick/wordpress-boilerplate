@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Services;
 
-defined('ABSPATH') || die();
-
 /**
  * Thin wrapper around the WordPress transients API.
  *
@@ -17,6 +15,7 @@ defined('ABSPATH') || die();
 class Cache
 {
 	private const PREFIX = 'theme_';
+	private const ENVELOPE = '__theme_cache_value_v1';
 
 	/**
 	 * Return the cached value for $key, or compute, cache and return it.
@@ -29,12 +28,16 @@ class Cache
 		$cached = get_transient($cacheKey);
 
 		if ($cached !== false) {
-			return $cached;
+			// Accept values created by older versions of the theme as well.
+			return is_array($cached) && array_key_exists(self::ENVELOPE, $cached)
+				? $cached[self::ENVELOPE]
+				: $cached;
 		}
 
 		$value = $callback();
 
-		set_transient($cacheKey, $value, $ttl);
+		// WordPress uses false as a cache-miss sentinel, so wrap all values.
+		set_transient($cacheKey, [self::ENVELOPE => $value], $ttl);
 
 		return $value;
 	}

@@ -26,6 +26,8 @@
 
 <p align="center">WordPress boilerplate with Composer, easier configuration, and an improved folder structure</p>
 
+The custom Bedrock theme, MVC architecture, Timber, My UI and Vite+ setup are documented in [`web/app/themes/default/readme.md`](web/app/themes/default/readme.md).
+
 <p align="center">
   <a href="https://roots.io/bedrock/">Website</a> &nbsp;&nbsp; <a href="https://roots.io/bedrock/docs/installation/">Documentation</a> &nbsp;&nbsp; <a href="https://github.com/roots/bedrock/releases">Releases</a> &nbsp;&nbsp; <a href="https://discourse.roots.io/">Community</a>
 </p>

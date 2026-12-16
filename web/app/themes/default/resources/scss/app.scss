@@ -1,0 +1,5 @@
+// Configure My UI here with `@use 'myui/scss' with (...)` for each project.
+@use 'myui/scss';
+@use 'myui/scss/utilities/row';
+@use 'myui/scss/utilities/prose';
+@use 'site';

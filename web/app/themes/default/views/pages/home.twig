@@ -5,18 +5,11 @@
 		<div class="row row--lg">
 			<div class="col prose">
 				<p>{{ __('Hello world !', 'default') }}</p>
-
-				{% if latest_posts is not empty %}
-					<h2>{{ __('Derniers articles', 'default') }}</h2>
-
-					<ul class="home__latest-posts">
-						{% for post in latest_posts %}
-							<li>
-								<a href="{{ post.link }}">{{ post.title }}</a>
-							</li>
-						{% endfor %}
-					</ul>
-				{% endif %}
+				{% include 'partials/posts-browser.twig' with {
+					posts: latest_posts,
+					pages: latest_posts_pages,
+					per_page: 3
+				} %}
 			</div>
 		</div>
 	</section>

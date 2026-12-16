@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Theme\Attributes;
 
-defined('ABSPATH') || die();
-
 /**
  * Declare hook(s) on which register() will be called
  *

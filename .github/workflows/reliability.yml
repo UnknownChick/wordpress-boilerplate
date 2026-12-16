@@ -1,0 +1,150 @@
+name: Reliability
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reliability-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, mysqli, curl, zip
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.24.0'
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          package_json_file: web/app/themes/default/package.json
+          run_install: false
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Run PHP unit tests
+        run: composer test:theme
+      - name: Install frontend dependencies
+        working-directory: web/app/themes/default
+        run: pnpm install --frozen-lockfile
+      - name: Check frontend formatting and lint
+        working-directory: web/app/themes/default
+        run: pnpm check
+      - name: Run frontend unit tests
+        working-directory: web/app/themes/default
+        run: pnpm test
+      - name: Build production assets
+        working-directory: web/app/themes/default
+        run: pnpm build
+      - name: Install Apache for server security checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apache2
+      - name: Verify Apache access restrictions
+        run: |
+          bash web/app/themes/default/tests/server/apache-security.sh
+          APACHE_TEST_NO_REWRITE=1 bash web/app/themes/default/tests/server/apache-security.sh
+
+  wordpress-e2e:
+    runs-on: ubuntu-24.04
+    needs: checks
+    timeout-minutes: 25
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: wp_e2e_ci
+          MARIADB_USER: wp_e2e
+          MARIADB_PASSWORD: wp_e2e_only
+          MARIADB_ROOT_PASSWORD: root_for_ci_only
+        ports:
+          - 33306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      WP_E2E_TESTING: '1'
+      WP_E2E_ALLOW_DB_WRITES: '1'
+      WP_ENV: local
+      WP_ENVIRONMENT_TYPE: local
+      DB_NAME: wp_e2e_ci
+      DB_USER: wp_e2e
+      DB_PASSWORD: wp_e2e_only
+      DB_HOST: 127.0.0.1:33306
+      DATABASE_URL: ''
+      WP_HOME: http://127.0.0.1:18750
+      WP_SITEURL: http://127.0.0.1:18750/wp
+      VITE_DEV_SERVER: ''
+      E2E_ADMIN_USER: e2e-admin
+      E2E_ADMIN_PASSWORD: e2e-only-password-123
+      AUTH_KEY: ci-only-auth-key-not-a-production-secret
+      SECURE_AUTH_KEY: ci-only-secure-auth-key-not-a-production-secret
+      LOGGED_IN_KEY: ci-only-logged-in-key-not-a-production-secret
+      NONCE_KEY: ci-only-nonce-key-not-a-production-secret
+      AUTH_SALT: ci-only-auth-salt-not-a-production-secret
+      SECURE_AUTH_SALT: ci-only-secure-auth-salt-not-a-production-secret
+      LOGGED_IN_SALT: ci-only-logged-in-salt-not-a-production-secret
+      NONCE_SALT: ci-only-nonce-salt-not-a-production-secret
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, xml, mysqli, curl, zip
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.24.0'
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          package_json_file: web/app/themes/default/package.json
+          run_install: false
+      - name: Install MariaDB client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
+      - name: Install checksum-verified WP-CLI
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wp" https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar
+          echo "ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c  $RUNNER_TEMP/wp" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/wp"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Install frontend dependencies
+        working-directory: web/app/themes/default
+        run: pnpm install --frozen-lockfile
+      - name: Build frontend assets
+        working-directory: web/app/themes/default
+        run: pnpm build
+      - name: Install Chromium
+        working-directory: web/app/themes/default
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Install WordPress in the empty test database
+        run: bash tests/ci/setup-wordpress.sh
+      - name: Run WordPress integration checks
+        run: wp eval-file web/app/themes/default/tests/integration/smoke.php --path=web/wp
+      - name: Run browser tests
+        working-directory: web/app/themes/default
+        run: pnpm test:e2e
+      - name: Upload browser traces on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-results
+          path: web/app/themes/default/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

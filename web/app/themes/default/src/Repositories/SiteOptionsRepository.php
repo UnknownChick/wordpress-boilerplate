@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace Theme\Repositories;
 
-defined('ABSPATH') || die();
-
 use Theme\Contracts\Registerable;
 use Theme\DTO\SiteOptionsDTO;
 use Theme\Services\Cache;
 
 /**
  * Reads the "Options du site" ACF options page (see
- * Theme\Fields\AdminPageOptionsFields) and exposes it as a typed, cached
+ * Theme\Fields\Admin\PageOptionsFields) and exposes it as a typed, cached
  * SiteOptionsDTO instead of scattering untyped get_field() calls
  * throughout controllers and views.
  */
 class SiteOptionsRepository implements Registerable
 {
-	private const CACHE_KEY = 'site_options';
+	private const CACHE_KEY = 'site_options_v2';
 	private const CACHE_TTL = HOUR_IN_SECONDS;
 
 	public function __construct(private Cache $cache)
@@ -32,7 +30,7 @@ class SiteOptionsRepository implements Registerable
 	public function register(): void
 	{
 		add_action('acf/save_post', function ($postId): void {
-			if ($postId === 'options') {
+			if ($postId === 'options' || $postId === 'option') {
 				$this->cache->forget(self::CACHE_KEY);
 			}
 		}, 20);
@@ -40,11 +38,11 @@ class SiteOptionsRepository implements Registerable
 
 	public function get(): SiteOptionsDTO
 	{
-		return $this->cache->remember(self::CACHE_KEY, self::CACHE_TTL, function (): SiteOptionsDTO {
-			if (!function_exists('get_field')) {
-				return new SiteOptionsDTO();
-			}
+		if (!function_exists('get_field')) {
+			return new SiteOptionsDTO();
+		}
 
+		return $this->cache->remember(self::CACHE_KEY, self::CACHE_TTL, function (): SiteOptionsDTO {
 			return SiteOptionsDTO::fromFields([
 				'contact_name' => get_field('contact_name', 'options'),
 				'phone' => get_field('phone', 'options'),
