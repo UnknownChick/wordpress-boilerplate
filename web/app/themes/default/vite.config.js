@@ -28,10 +28,7 @@ export default defineConfig(({ mode }) => {
 			singleQuote: true,
 			useTabs: true,
 			printWidth: 100,
-			ignorePatterns: ['assets/**', 'pnpm-lock.yaml'],
-		},
-		lint: {
-			ignorePatterns: ['assets/**'],
+			ignorePatterns: ['pnpm-lock.yaml'],
 		},
 		base: './',
 		publicDir: false,
