@@ -825,16 +825,16 @@
         },
         {
             "name": "roots/allow-svg",
-            "version": "v1.0.2",
+            "version": "v1.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/roots/allow-svg.git",
-                "reference": "c84e3d1fffe416ffe8cb1f8496db9723e1742d32"
+                "reference": "eec1e428f97d62efb3ac502df8f0b1646a467873"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/roots/allow-svg/zipball/c84e3d1fffe416ffe8cb1f8496db9723e1742d32",
-                "reference": "c84e3d1fffe416ffe8cb1f8496db9723e1742d32",
+                "url": "https://api.github.com/repos/roots/allow-svg/zipball/eec1e428f97d62efb3ac502df8f0b1646a467873",
+                "reference": "eec1e428f97d62efb3ac502df8f0b1646a467873",
                 "shasum": ""
             },
             "require": {
@@ -853,7 +853,7 @@
             "description": "WordPress plugin to enable SVG uploads",
             "support": {
                 "issues": "https://github.com/roots/allow-svg/issues",
-                "source": "https://github.com/roots/allow-svg/tree/v1.0.2"
+                "source": "https://github.com/roots/allow-svg/tree/v1.0.3"
             },
             "funding": [
                 {
@@ -861,7 +861,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-14T01:07:57+00:00"
+            "time": "2026-12-16T21:28:35+00:00",
+            "published-time": "2026-12-16T21:29:27+00:00"
         },
         {
             "name": "roots/bedrock-autoloader",
@@ -5056,5 +5057,5 @@
         "php": ">=8.4.1"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
