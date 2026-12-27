@@ -1959,15 +1959,15 @@
         },
         {
             "name": "wpackagist-plugin/secure-custom-fields",
-            "version": "6.9.11",
+            "version": "6.9.14",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/secure-custom-fields/",
-                "reference": "tags/6.9.11"
+                "reference": "tags/6.9.14"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/secure-custom-fields.6.9.11.zip"
+                "url": "https://downloads.wordpress.org/plugin/secure-custom-fields.6.9.14.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
