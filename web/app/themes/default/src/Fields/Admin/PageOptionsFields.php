@@ -26,7 +26,7 @@ class PageOptionsFields implements Registerable
 				'page_title'    => __('Options du site', 'default'),
 				'menu_title'    => __('Options du site', 'default'),
 				'menu_slug'     => 'options',
-				'capability'    => 'edit_posts',
+				'capability'    => 'manage_options',
 				'redirect'      => false,
 				'icon_url'      => 'dashicons-admin-generic',
 				'position'      => 2

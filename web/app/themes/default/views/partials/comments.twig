@@ -4,10 +4,10 @@
 	hook into them (anti-spam, threaded replies, etc.) keep working.
 #}
 <div class="comments" id="comments">
-	{% if post.comment_count %}
+	{% if comments_number %}
 		<h2 class="comments__title">
-			{{ post.comment_count }}
-			{{ post.comment_count > 1 ? __('commentaires', 'default') : __('commentaire', 'default') }}
+			{{ comments_number }}
+			{{ comments_number > 1 ? __('commentaires', 'default') : __('commentaire', 'default') }}
 		</h2>
 
 		<ol class="comments__list">
@@ -17,9 +17,9 @@
 		{{ function('the_comments_navigation') }}
 	{% endif %}
 
-	{% if post.comment_status == 'open' %}
+	{% if comments_open %}
 		{{ function('comment_form') }}
-	{% elseif post.comment_count %}
+	{% elseif comments_number %}
 		<p class="comments__closed">{{ __('Les commentaires sont fermés.', 'default') }}</p>
 	{% endif %}
 </div>

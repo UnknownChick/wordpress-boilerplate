@@ -1,5 +1,7 @@
 <?php
 
+defined('ABSPATH') || die();
+
 use Theme\Controllers\SinglePostController;
 use Theme\Core\AbstractController;
 

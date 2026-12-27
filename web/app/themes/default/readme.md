@@ -88,6 +88,8 @@ final class ExampleController extends AbstractController
 }
 ```
 
+Sur l’accueil, `FrontPageController` affiche le contenu d’une page statique via `base/page.twig`. Lorsque WordPress affiche les articles, `base/index.twig` utilise les `posts` de la requête principale et `the_posts_pagination`. Le partial `posts-browser` et l’endpoint `theme_posts` restent disponibles pour des listes AJAX personnalisées, sans remplacer la pagination native de l’accueil.
+
 Les classes concrètes de `src/` qui implémentent `Registerable` sont découvertes automatiquement. `register()` est appelé sur `init` par défaut, ou sur le hook précisé avec `#[OnHook('after_setup_theme', priority: 20)]`. `#[Condition('is_admin')]` et les autres conditions sont évaluées au moment du hook, **avant** l'instanciation du service. Les contrôleurs sont résolus à la demande. Les services partagés et les associations interface → implémentation se configurent dans `config/services.php` avec `$container->singleton(...)` ou `$container->bind(...)` ; les dépendances circulaires produisent une erreur explicite.
 
 ## Modèles, DTO et types de contenu
@@ -132,7 +134,7 @@ Un nonce WordPress protège contre certaines requêtes intersites : **ce n'est n
 
 Deux exemples sont fournis :
 
-- `theme_posts` : recherche et pagination publiques, paramètres `page`, `per_page` (1–20), `category` (ID) et `search`, avec une limite de 60 requêtes par minute et par IP. La réponse contient `html`, `page`, `pages`, `total`. La page d'accueil utilise `partials/posts-browser.twig` et son partial de liste pour illustrer recherche et « Charger plus ».
+- `theme_posts` : recherche et pagination publiques, paramètres `page`, `per_page` (1–20), `category` (ID) et `search`, avec une limite de 60 requêtes par minute et par IP. La réponse contient `html`, `page`, `pages`, `total`. Le partial `posts-browser.twig` et son partial de liste illustrent recherche et « Charger plus » dans une liste personnalisée.
 - `contact_form` : DTO validé, honeypot, limite de 3 tentatives par minute et par IP, et `wp_mail`. Les destinataires viennent des options ACF, sinon de l'adresse d'administration. Sans JavaScript, l'envoi POST retourne directement le JSON WordPress.
 
 Dans le JS du thème :
@@ -148,7 +150,7 @@ Le limiteur utilise les transients, ou les opérations atomiques d'un cache obje
 
 ## Twig et sécurité
 
-Les classes de `src/` sont chargées par Composer sans garde `ABSPATH` ; leurs méthodes qui utilisent WordPress nécessitent toujours son initialisation. Les gardes restent sur les fichiers d'entrée `functions.php` et `comments.php`.
+Les classes de `src/` sont chargées par Composer sans garde `ABSPATH` ; leurs méthodes qui utilisent WordPress nécessitent toujours son initialisation. Tous les fichiers d’entrée PHP à la racine du thème possèdent une garde `ABSPATH`.
 
 En production, bloquer l'accès HTTP direct aux répertoires internes (`src/`, `config/`, `tests/` et `node_modules/`) et désactiver l'affichage des erreurs PHP **au niveau du serveur**, y compris avant le chargement de WordPress :
 

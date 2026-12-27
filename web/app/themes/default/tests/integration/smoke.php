@@ -66,6 +66,31 @@ if ($scheduledDelete instanceof WP_Hook) {
 }
 $check(!$unsafeCleanup, 'No destructive database cleanup is registered');
 
+$hookOrder = [];
+$recordGetHeader = static function () use (&$hookOrder): void { $hookOrder[] = 'get_header'; };
+$recordWpHead = static function () use (&$hookOrder): void { $hookOrder[] = 'wp_head'; };
+$recordWpBodyOpen = static function () use (&$hookOrder): void { $hookOrder[] = 'wp_body_open'; };
+add_action('get_header', $recordGetHeader);
+add_action('wp_head', $recordWpHead, 999);
+add_action('wp_body_open', $recordWpBodyOpen);
+ob_start();
+Timber::render('base.twig', Timber::context());
+$baseHtml = ob_get_clean();
+remove_action('get_header', $recordGetHeader);
+remove_action('wp_head', $recordWpHead, 999);
+remove_action('wp_body_open', $recordWpBodyOpen);
+
+$check($hookOrder === ['get_header', 'wp_head', 'wp_body_open'], 'Header loads before head and body hooks');
+$check(is_string($baseHtml) && str_starts_with($baseHtml, '<!DOCTYPE html>'), 'Base template starts with the doctype');
+$bodyPosition = is_string($baseHtml) ? strpos($baseHtml, '<body') : false;
+$headerPosition = is_string($baseHtml) ? strpos($baseHtml, '<header') : false;
+$mainPosition = is_string($baseHtml) ? strpos($baseHtml, '<main') : false;
+$check(
+	$bodyPosition !== false && $headerPosition !== false && $mainPosition !== false
+		&& $bodyPosition < $headerPosition && $headerPosition < $mainPosition,
+	'Captured header stays inside the body before main content'
+);
+
 if ($failures !== []) {
 	WP_CLI::error(count($failures) . ' integration check(s) failed.');
 }

@@ -19,12 +19,17 @@ if (post_password_required()) {
 	return;
 }
 
+$commentsOpen = comments_open();
+$commentsNumber = (int) get_comments_number();
+
 // Nothing to show and no form to render: skip entirely.
-if (!comments_open() && get_comments_number() === 0) {
+if (!$commentsOpen && $commentsNumber === 0) {
 	return;
 }
 
 $context = Timber::context();
 $context['post'] = Timber::get_post();
+$context['comments_open'] = $commentsOpen;
+$context['comments_number'] = $commentsNumber;
 
 Timber::render('partials/comments.twig', $context);

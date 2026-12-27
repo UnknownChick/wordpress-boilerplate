@@ -30,12 +30,22 @@ $GLOBALS['test_removed_menu_pages'] = [];
 $GLOBALS['test_removed_submenu_pages'] = [];
 $GLOBALS['test_removed_meta_boxes'] = [];
 $GLOBALS['test_removed_post_type_support'] = [];
+$GLOBALS['test_is_page'] = false;
+$GLOBALS['test_search_query_escaped'] = [];
+$GLOBALS['test_acf_options_pages'] = [];
 
 function __(string $message, string $domain = ''): string { return $message; }
 function __return_false(): bool { return false; }
 function get_option(string $key): mixed { return $key === 'blog_charset' ? 'UTF-8' : false; }
 function is_utf8_charset(): bool { return true; }
 function is_admin(): bool { return $GLOBALS['test_is_admin']; }
+function is_page(): bool { return $GLOBALS['test_is_page']; }
+function get_search_query(bool $escaped = true): string
+{
+	$GLOBALS['test_search_query_escaped'][] = $escaped;
+
+	return $escaped ? 'escaped search' : 'raw search';
+}
 function is_user_logged_in(): bool { return $GLOBALS['test_logged_in']; }
 function current_user_can(string $capability, mixed ...$args): bool { return $GLOBALS['test_capabilities'][$capability] ?? false; }
 function wp_get_current_user(): object { return (object) ['roles' => $GLOBALS['test_user_roles']]; }
@@ -47,6 +57,12 @@ function wp_test_condition(): bool { return $GLOBALS['test_condition']; }
 function get_theme_file_path(string $file): string { return $GLOBALS['test_theme_directory'] . '/' . $file; }
 function get_theme_file_uri(string $file): string { return 'https://example.test/theme/' . $file; }
 function register_post_type(string $key, array $options): void { $GLOBALS['test_post_types'][$key] = $options; }
+function acf_add_options_page(array $page): array
+{
+	$GLOBALS['test_acf_options_pages'][] = $page;
+
+	return $page;
+}
 function remove_menu_page(string $slug): void { $GLOBALS['test_removed_menu_pages'][] = $slug; }
 function remove_submenu_page(string $parent, string $slug): void { $GLOBALS['test_removed_submenu_pages'][] = [$parent, $slug]; }
 function remove_meta_box(string $id, string $screen, string $context): void { $GLOBALS['test_removed_meta_boxes'][] = [$id, $screen, $context]; }
