@@ -1,9 +1,8 @@
 <?php
 
+use SiteToolkit\DTO\SiteOptionsDTO;
 use Theme\DTO\PostListQuery;
 use Theme\Repositories\PostRepository;
-use Theme\Repositories\SiteOptionsRepository;
-use Theme\Services\Cache;
 use Theme\Services\DatabaseOptimizer;
 use Timber\Timber;
 
@@ -50,8 +49,8 @@ $check($query !== null && $query->get('has_password') === false && (int) $query-
 $check(has_action('wp_ajax_nopriv_theme_posts') !== false, 'Public posts endpoint is registered');
 $check(has_action('wp_ajax_nopriv_contact_form') !== false, 'Public contact endpoint is registered');
 
-$options = (new SiteOptionsRepository(new Cache()))->get();
-$check(is_array($options->emailReceivers), 'Site options expose typed email recipients');
+$options = apply_filters('site_toolkit/site_options', []);
+$check($options instanceof SiteOptionsDTO && is_array($options->emailReceivers), 'Site options are exposed by the mu-plugin');
 $unsafeCleanup = false;
 $scheduledDelete = $GLOBALS['wp_filter']['wp_scheduled_delete'] ?? null;
 if ($scheduledDelete instanceof WP_Hook) {

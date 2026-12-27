@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Theme\DTO;
+namespace SiteToolkit\DTO;
 
 /**
  * Data Transfer Object for the contact form submission.
@@ -11,7 +11,7 @@ namespace Theme\DTO;
  * always pass them through a DTO first so sanitization and validation
  * live in one obvious place instead of being scattered around.
  *
- * @see \Theme\Ajax\ContactFormAjax
+ * @see \SiteToolkit\Ajax\ContactFormAjax
  */
 final class ContactFormDTO
 {

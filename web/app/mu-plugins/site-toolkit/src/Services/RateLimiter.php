@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Theme\Services;
+namespace SiteToolkit\Services;
 
 /** Fixed-window, best-effort throttling; use infrastructure limits as well. */
 class RateLimiter

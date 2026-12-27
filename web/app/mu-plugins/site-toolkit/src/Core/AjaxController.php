@@ -2,27 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Theme\Core;
-
-use Theme\Contracts\Registerable;
+namespace SiteToolkit\Core;
 
 /**
  * Base class for admin-ajax.php based AJAX endpoints.
  *
- * A child class only needs to declare an action name and implement
- * handle(). Nonce verification (CSRF protection) and JSON responses are
- * handled here, and the wp_ajax_/wp_ajax_nopriv_ hooks are wired
- * automatically thanks to the Registerable auto-discovery (see
- * Theme\Core\Theme::boot()).
+ * Child classes declare their action and handle() method, then explicitly
+ * choose their public visibility and authorization. Registration is wired
+ * by the consuming plugin or theme.
  *
- * @see \Theme\Ajax\ContactFormAjax for a full example.
+ * @see \SiteToolkit\Ajax\ContactFormAjax for a full example.
  */
-abstract class AjaxController implements Registerable
+abstract class AjaxController
 {
 	/**
 	 * WordPress nonce action shared by every AJAX endpoint. The matching
-	 * nonce is localized to the frontend in Theme\Services\AssetManager
-	 * as `window.themeAjax.nonce`.
+	 * nonce is localized by the consuming frontend as `window.themeAjax.nonce`.
 	 */
 	public const NONCE_ACTION = 'theme_ajax';
 	public const NONCE_FIELD = 'nonce';
@@ -34,22 +29,23 @@ abstract class AjaxController implements Registerable
 	abstract protected function action(): string;
 
 	/**
-	 * Private by default. Public endpoints must opt in explicitly.
+	 * Public visibility only controls nopriv hook registration. It does not
+	 * grant authorization; public endpoints must opt in separately below.
 	 */
 	protected function isPublic(): bool
 	{
 		return false;
 	}
 
-	/** Override with current_user_can(...) for endpoints that change data. */
+	/** Deny by default. Every endpoint must explicitly authorize its callers. */
 	protected function isAuthorized(): bool
 	{
-		return $this->isPublic() || is_user_logged_in();
+		return false;
 	}
 
 	/**
 	 * Handle the request and return the response payload.
-	 * Throw a Theme\Core\AjaxException to short-circuit with a JSON
+	 * Throw a SiteToolkit\Core\AjaxException to short-circuit with a JSON
 	 * error response (e.g. validation failure).
 	 *
 	 * @return array<string, mixed>
@@ -96,7 +92,7 @@ abstract class AjaxController implements Registerable
 			// Never expose exception messages or stack traces to an AJAX client.
 			error_log(defined('WP_DEBUG') && WP_DEBUG
 				? (string) $exception
-				: 'Theme AJAX [' . $this->action() . '] failed: ' . get_class($exception));
+				: 'SiteToolkit AJAX [' . $this->action() . '] failed: ' . get_class($exception));
 			$this->error(__('Une erreur interne est survenue.', 'default'), 500);
 			return;
 		}

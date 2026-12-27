@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Theme\Fields\Admin;
+namespace SiteToolkit\Fields\Admin;
 
 use Extended\ACF\Fields\Email;
 use Extended\ACF\Fields\Repeater;
@@ -11,11 +11,8 @@ use Extended\ACF\Fields\Text;
 use Extended\ACF\Fields\Textarea;
 use Extended\ACF\Fields\URL;
 use Extended\ACF\Location;
-use Theme\Attributes\OnHook;
-use Theme\Contracts\Registerable;
 
-#[OnHook('after_setup_theme')]
-class PageOptionsFields implements Registerable
+class PageOptionsFields
 {
 	public function register(): void
 	{

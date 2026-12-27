@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Theme\DTO;
+namespace SiteToolkit\DTO;
 
 /**
  * Immutable, typed representation of the "Options du site" ACF options
- * page (see Theme\Fields\Admin\PageOptionsFields).
+ * page (see SiteToolkit\Fields\Admin\PageOptionsFields).
  *
- * Fetched and cached by Theme\Repositories\SiteOptionsRepository, then
- * exposed globally in Twig as `site_options` (see Theme\Services\TimberSetup).
+ * Fetched and cached by SiteToolkit\Repositories\SiteOptionsRepository, then
+ * exposed to themes through the `site_toolkit/site_options` filter.
  * Prefer this over scattering raw get_field('x', 'options') calls
  * throughout controllers and views.
  */

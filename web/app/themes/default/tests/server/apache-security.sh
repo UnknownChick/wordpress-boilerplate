@@ -48,6 +48,7 @@ apache2 -t -f "$tmp_dir/httpd.conf"
 apache2 -X -f "$tmp_dir/httpd.conf" &
 server_pid=$!
 base="http://127.0.0.1:$port/app/themes/default"
+mu_base="http://127.0.0.1:$port/app/mu-plugins/site-toolkit"
 ready=0
 
 for _ in {1..50}; do
@@ -64,18 +65,20 @@ if [[ "$ready" != '1' ]]; then
 fi
 
 assert_status() {
-    local path="$1" expected="$2" actual
-    actual="$(curl -sS -o /dev/null -w '%{http_code}' "$base/$path")"
+    local path="$1" expected="$2" actual base_url="${3:-$base}"
+    actual="$(curl -sS -o /dev/null -w '%{http_code}' "$base_url/$path")"
     if [[ "$actual" != "$expected" ]]; then
-        printf 'Expected %s for %s, got %s\n' "$expected" "$path" "$actual" >&2
+        printf 'Expected %s for %s, got %s\n' "$expected" "$base_url/$path" "$actual" >&2
         exit 1
     fi
-    printf 'OK %s -> %s\n' "$path" "$actual"
+    printf 'OK %s -> %s\n' "$base_url/$path" "$actual"
 }
 
 assert_status 'src/Core/Container.php' 403
 assert_status 'config/services.php' 403
 assert_status 'tests/php/bootstrap.php' 403
+assert_status 'src/Plugin.php' 403 "$mu_base"
+assert_status 'src/Core/AjaxController.php' 403 "$mu_base"
 if [[ "${APACHE_TEST_NO_REWRITE:-0}" != '1' ]]; then
     assert_status 'node_modules/myui/package.json' 403
 fi

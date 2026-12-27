@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use Theme\DTO\ContactFormDTO;
+use SiteToolkit\DTO\ContactFormDTO;
+use SiteToolkit\DTO\SiteOptionsDTO;
 use Theme\DTO\PostListQuery;
-use Theme\DTO\SiteOptionsDTO;
 
 final class DtoTest extends TestCase
 {

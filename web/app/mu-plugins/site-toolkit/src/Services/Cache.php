@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Theme\Services;
+namespace SiteToolkit\Services;
 
 /**
  * Thin wrapper around the WordPress transients API.

@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Theme\Services;
+namespace SiteToolkit\Services;
 
-use Theme\Contracts\Registerable;
 use WP_Error;
 use WP_REST_Request;
 
-class Security implements Registerable
+class Security
 {
 	public function register(): void
 	{

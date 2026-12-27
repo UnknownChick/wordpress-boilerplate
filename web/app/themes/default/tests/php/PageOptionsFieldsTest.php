@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use Theme\Fields\Admin\PageOptionsFields;
+use SiteToolkit\Fields\Admin\PageOptionsFields;
 
 final class PageOptionsFieldsTest extends TestCase
 {

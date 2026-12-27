@@ -2,19 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Theme\Repositories;
+namespace SiteToolkit\Repositories;
 
-use Theme\Contracts\Registerable;
-use Theme\DTO\SiteOptionsDTO;
-use Theme\Services\Cache;
+use SiteToolkit\DTO\SiteOptionsDTO;
+use SiteToolkit\Services\Cache;
 
 /**
  * Reads the "Options du site" ACF options page (see
- * Theme\Fields\Admin\PageOptionsFields) and exposes it as a typed, cached
+ * SiteToolkit\Fields\Admin\PageOptionsFields) and exposes it as a typed, cached
  * SiteOptionsDTO instead of scattering untyped get_field() calls
  * throughout controllers and views.
  */
-class SiteOptionsRepository implements Registerable
+class SiteOptionsRepository
 {
 	private const CACHE_KEY = 'site_options_v2';
 	private const CACHE_TTL = HOUR_IN_SECONDS;

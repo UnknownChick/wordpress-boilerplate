@@ -2,19 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Theme\Services;
+namespace SiteToolkit\Services;
 
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
-use Theme\Contracts\Registerable;
 
-/**
- * Configures WordPress to use SMTP for outgoing emails.
- *
- * Formerly SmtpHelper — renamed because it implements Registerable
- * and acts as a service, not a stateless helper.
- */
-class MailService implements Registerable
+/** Configures WordPress to use SMTP for outgoing emails. */
+class MailService
 {
 	public function register(): void
 	{

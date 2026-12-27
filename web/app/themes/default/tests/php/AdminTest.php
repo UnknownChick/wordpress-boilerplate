@@ -3,9 +3,7 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use Theme\Admin\Admin;
-use Theme\Core\ClassDiscovery;
-use Theme\Core\Container;
+use SiteToolkit\Admin\Admin;
 
 final class AdminTest extends TestCase
 {
@@ -19,7 +17,7 @@ final class AdminTest extends TestCase
 	protected function setUp(): void
 	{
 		$this->clearHooks();
-		$GLOBALS['test_is_admin'] = false;
+		$GLOBALS['test_is_admin'] = true;
 		$GLOBALS['test_user_roles'] = [];
 		$GLOBALS['test_removed_menu_pages'] = [];
 		$GLOBALS['test_removed_submenu_pages'] = [];
@@ -27,21 +25,17 @@ final class AdminTest extends TestCase
 		$GLOBALS['test_removed_post_type_support'] = [];
 	}
 
-	public function testServiceIsDiscoveredAndBootedInTheAdmin(): void
+	public function testServiceRegistersInTheAdmin(): void
 	{
-		$classes = ClassDiscovery::find(dirname(__DIR__, 2) . '/src', 'Theme');
-		self::assertContains(Admin::class, $classes);
-		$GLOBALS['test_is_admin'] = true;
-		ClassDiscovery::boot(Admin::class, Container::getInstance());
-		do_action('init');
+		(new Admin())->register();
 
 		self::assertFalse(apply_filters('use_block_editor_for_post', true));
 	}
 
 	public function testServiceDoesNotRegisterAdminHooksOnTheFrontend(): void
 	{
-		ClassDiscovery::boot(Admin::class, Container::getInstance());
-		do_action('init');
+		$GLOBALS['test_is_admin'] = false;
+		(new Admin())->register();
 
 		self::assertTrue(apply_filters('use_block_editor_for_post', true));
 		self::assertFalse(has_action('admin_menu'));

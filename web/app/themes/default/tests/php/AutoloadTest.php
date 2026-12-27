@@ -22,6 +22,9 @@ foreach ([
     'Theme\\DTO\\PostListQuery',
     'Theme\\Ajax\\PostsAjax',
     'Theme\\Models\\Post',
+    'SiteToolkit\\Plugin',
+    'SiteToolkit\\Core\\AjaxController',
+    'SiteToolkit\\Ajax\\ContactFormAjax',
 ] as $class) {
     if (!class_exists($class)) {
         fwrite(STDERR, 'Could not load ' . $class);
@@ -47,7 +50,9 @@ PHP;
 		$themeDirectory = dirname(__DIR__, 2);
 		$code = 'require $argv[1]; echo "entrypoint-executed";';
 
-		$entryPoints = glob($themeDirectory . '/*.php') ?: [];
+		$muPlugin = dirname(__DIR__, 4) . '/mu-plugins/site-toolkit/site-toolkit.php';
+		$entryPoints = array_merge(glob($themeDirectory . '/*.php') ?: [], [$muPlugin]);
+		self::assertFileExists($muPlugin);
 		self::assertNotEmpty($entryPoints);
 
 		foreach ($entryPoints as $entryPoint) {

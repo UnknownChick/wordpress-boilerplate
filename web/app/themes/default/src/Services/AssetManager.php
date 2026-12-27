@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Theme\Services;
 
 use Theme\Contracts\Registerable;
-use Theme\Core\AjaxController;
+use SiteToolkit\Core\AjaxController;
 use Theme\Helpers\HmrHelper;
 
 class AssetManager implements Registerable
