@@ -39,8 +39,8 @@ final class ControllerTest extends TestCase
 
 	public function testSearchQueryIsNotEscapedBeforeTwig(): void
 	{
-		$postQuery = $this->createMock(PostQuery::class);
-		$posts = $this->createMock(PostRepository::class);
+		$postQuery = $this->createStub(PostQuery::class);
+		$posts = $this->createStub(PostRepository::class);
 		$posts->method('fromMainQuery')->willReturn($postQuery);
 		$controller = new SearchController($posts);
 
