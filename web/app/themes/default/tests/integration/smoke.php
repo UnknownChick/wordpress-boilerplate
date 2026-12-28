@@ -1,9 +1,8 @@
 <?php
 
+use SiteToolkit\DTO\SiteOptionsDTO;
 use Theme\DTO\PostListQuery;
 use Theme\Repositories\PostRepository;
-use Theme\Repositories\SiteOptionsRepository;
-use Theme\Services\Cache;
 use Theme\Services\DatabaseOptimizer;
 use Timber\Timber;
 
@@ -50,8 +49,8 @@ $check($query !== null && $query->get('has_password') === false && (int) $query-
 $check(has_action('wp_ajax_nopriv_theme_posts') !== false, 'Public posts endpoint is registered');
 $check(has_action('wp_ajax_nopriv_contact_form') !== false, 'Public contact endpoint is registered');
 
-$options = (new SiteOptionsRepository(new Cache()))->get();
-$check(is_array($options->emailReceivers), 'Site options expose typed email recipients');
+$options = apply_filters('site_toolkit/site_options', []);
+$check($options instanceof SiteOptionsDTO && is_array($options->emailReceivers), 'Site options are exposed by the mu-plugin');
 $unsafeCleanup = false;
 $scheduledDelete = $GLOBALS['wp_filter']['wp_scheduled_delete'] ?? null;
 if ($scheduledDelete instanceof WP_Hook) {
@@ -65,6 +64,31 @@ if ($scheduledDelete instanceof WP_Hook) {
 	}
 }
 $check(!$unsafeCleanup, 'No destructive database cleanup is registered');
+
+$hookOrder = [];
+$recordGetHeader = static function () use (&$hookOrder): void { $hookOrder[] = 'get_header'; };
+$recordWpHead = static function () use (&$hookOrder): void { $hookOrder[] = 'wp_head'; };
+$recordWpBodyOpen = static function () use (&$hookOrder): void { $hookOrder[] = 'wp_body_open'; };
+add_action('get_header', $recordGetHeader);
+add_action('wp_head', $recordWpHead, 999);
+add_action('wp_body_open', $recordWpBodyOpen);
+ob_start();
+Timber::render('base.twig', Timber::context());
+$baseHtml = ob_get_clean();
+remove_action('get_header', $recordGetHeader);
+remove_action('wp_head', $recordWpHead, 999);
+remove_action('wp_body_open', $recordWpBodyOpen);
+
+$check($hookOrder === ['get_header', 'wp_head', 'wp_body_open'], 'Header loads before head and body hooks');
+$check(is_string($baseHtml) && str_starts_with($baseHtml, '<!DOCTYPE html>'), 'Base template starts with the doctype');
+$bodyPosition = is_string($baseHtml) ? strpos($baseHtml, '<body') : false;
+$headerPosition = is_string($baseHtml) ? strpos($baseHtml, '<header') : false;
+$mainPosition = is_string($baseHtml) ? strpos($baseHtml, '<main') : false;
+$check(
+	$bodyPosition !== false && $headerPosition !== false && $mainPosition !== false
+		&& $bodyPosition < $headerPosition && $headerPosition < $mainPosition,
+	'Captured header stays inside the body before main content'
+);
 
 if ($failures !== []) {
 	WP_CLI::error(count($failures) . ' integration check(s) failed.');

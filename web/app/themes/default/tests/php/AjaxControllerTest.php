@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use Theme\Core\AjaxController;
-use Theme\Core\AjaxException;
+use SiteToolkit\Core\AjaxController;
+use SiteToolkit\Core\AjaxException;
 
 class FixturePrivateAjax extends AjaxController
 {
@@ -12,19 +12,24 @@ class FixturePrivateAjax extends AjaxController
 	protected function handle(): array { return ['ok' => true]; }
 }
 
-final class FixturePublicAjax extends AjaxController
+class FixturePublicAjax extends AjaxController
 {
 	protected function action(): string { return 'test_public'; }
 	protected function isPublic(): bool { return true; }
 	protected function handle(): array { throw new AjaxException('Invalid data', 422); }
 }
 
-final class FixtureCapabilityAjax extends FixturePrivateAjax
+final class FixtureAuthorizedPublicAjax extends FixturePublicAjax
+{
+	protected function isAuthorized(): bool { return true; }
+}
+
+class FixtureCapabilityAjax extends FixturePrivateAjax
 {
 	protected function isAuthorized(): bool { return current_user_can('edit_posts'); }
 }
 
-final class FixtureFailingAjax extends FixturePrivateAjax
+final class FixtureFailingAjax extends FixtureCapabilityAjax
 {
 	protected function handle(): array { throw new RuntimeException('sensitive exception details'); }
 }
@@ -59,7 +64,7 @@ final class AjaxControllerTest extends TestCase
 		self::assertNotFalse(has_action('wp_ajax_nopriv_test_public'));
 	}
 
-	public function testMethodNonceAndAuthenticationAreEnforced(): void
+	public function testMethodNonceAndDefaultDenyAreEnforced(): void
 	{
 		$controller = new FixturePrivateAjax();
 		$_SERVER['REQUEST_METHOD'] = 'GET';
@@ -69,25 +74,36 @@ final class AjaxControllerTest extends TestCase
 		self::assertSame(403, $this->response($controller)->status);
 		$_POST['nonce'] = 'valid';
 		self::assertSame(403, $this->response($controller)->status);
+
 		$GLOBALS['test_logged_in'] = true;
-		self::assertTrue($this->response($controller)->success);
+		$response = $this->response($controller);
+		self::assertFalse($response->success);
+		self::assertSame(403, $response->status);
 	}
 
-	public function testCapabilityAndStructuredErrors(): void
+	public function testPublicVisibilityDoesNotGrantAuthorizationByDefault(): void
+	{
+		self::assertSame(403, $this->response(new FixturePublicAjax())->status);
+
+		$response = $this->response(new FixtureAuthorizedPublicAjax());
+		self::assertSame(422, $response->status);
+		self::assertSame('Invalid data', $response->data['message']);
+	}
+
+	public function testCapabilityGrantsAccessExplicitly(): void
 	{
 		$GLOBALS['test_logged_in'] = true;
 		self::assertSame(403, $this->response(new FixtureCapabilityAjax())->status);
+
 		$GLOBALS['test_capabilities']['edit_posts'] = true;
 		self::assertTrue($this->response(new FixtureCapabilityAjax())->success);
-		$response = $this->response(new FixturePublicAjax());
-		self::assertSame(422, $response->status);
-		self::assertSame('Invalid data', $response->data['message']);
 	}
 
 	public function testUnexpectedErrorsDoNotLeakDetails(): void
 	{
 		$GLOBALS['test_logged_in'] = true;
-		$logFile = tempnam(sys_get_temp_dir(), 'theme-ajax-');
+		$GLOBALS['test_capabilities']['edit_posts'] = true;
+		$logFile = tempnam(sys_get_temp_dir(), 'site-toolkit-ajax-');
 		self::assertNotFalse($logFile);
 		$previousLog = ini_get('error_log');
 		ini_set('error_log', $logFile);

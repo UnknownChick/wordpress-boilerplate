@@ -2,13 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Theme\Admin;
+namespace SiteToolkit\Admin;
 
-use Theme\Attributes\Condition;
-use Theme\Contracts\Registerable;
-
-#[Condition('is_admin')]
-class DuplicatePost implements Registerable
+class DuplicatePost
 {
 	private const NONCE_ACTION  = 'duplicate_post_nonce';
 	private const NONCE_KEY     = 'duplicate_nonce';
@@ -17,6 +13,10 @@ class DuplicatePost implements Registerable
 
 	public function register(): void
 	{
+		if (!is_admin()) {
+			return;
+		}
+
 		add_filter('post_row_actions', [$this, 'addRowAction'], 10, 2);
 		add_action('admin_action_' . self::ACTION, [$this, 'handle']);
 		add_action('admin_notices', [$this, 'notice']);

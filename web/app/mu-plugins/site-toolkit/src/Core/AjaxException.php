@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Theme\Core;
+namespace SiteToolkit\Core;
 
 use Exception;
 

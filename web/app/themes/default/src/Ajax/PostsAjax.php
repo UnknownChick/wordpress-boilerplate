@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Theme\Ajax;
 
-use Theme\Core\AjaxController;
-use Theme\Core\AjaxException;
+use SiteToolkit\Core\AjaxController;
+use SiteToolkit\Core\AjaxException;
+use SiteToolkit\Services\RateLimiter;
+use Theme\Contracts\Registerable;
 use Theme\DTO\PostListQuery;
 use Theme\Repositories\PostRepository;
-use Theme\Services\RateLimiter;
 use Timber\Timber;
 
 /** Example public, read-only endpoint for searching and paginating posts. */
-class PostsAjax extends AjaxController
+class PostsAjax extends AjaxController implements Registerable
 {
 	private const RATE_LIMIT_TTL = MINUTE_IN_SECONDS;
 	private const RATE_LIMIT_MAX = 60;
@@ -27,6 +28,12 @@ class PostsAjax extends AjaxController
 	}
 
 	protected function isPublic(): bool
+	{
+		return true;
+	}
+
+	/** Explicit opt-in for anonymous, read-only post searches. */
+	protected function isAuthorized(): bool
 	{
 		return true;
 	}

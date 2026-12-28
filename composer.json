@@ -66,6 +66,7 @@
   },
   "autoload": {
     "psr-4": {
+      "SiteToolkit\\": "web/app/mu-plugins/site-toolkit/src",
       "Theme\\": "web/app/themes/default/src"
     }
   },

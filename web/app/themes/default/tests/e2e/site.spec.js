@@ -1,28 +1,54 @@
 import { expect, test } from '@playwright/test';
 
-test('homepage scripts load and AJAX search filters posts', async ({ page }) => {
+test('homepage scripts load and WordPress search filters posts', async ({ page }) => {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto('/');
-	const browser = page.locator('[data-posts-browser]');
 	await expect(page.locator('html')).toHaveClass(/\bjs\b/);
-	await expect(browser.locator('[data-posts-more]')).toBeVisible();
+	await expect(page.locator('main ul li')).toHaveCount(3);
 
-	await browser.getByLabel('Rechercher un article').fill('E2E Unique Alpha');
-	await browser.getByRole('button', { name: 'Rechercher' }).click();
-	await expect(browser.locator('[data-posts-results]')).toContainText('E2E Unique Alpha');
-	await expect(browser.locator('[data-posts-results]')).not.toContainText('E2E Other Beta');
+	await page.goto('/?s=E2E+Unique+Alpha');
+	await expect(page.locator('main')).toContainText('E2E Unique Alpha');
+	await expect(page.locator('main')).not.toContainText('E2E Other Beta');
 	expect(errors).toEqual([]);
 });
 
-test('AJAX pagination appends published posts', async ({ page }) => {
+test('WordPress home pagination uses the main query', async ({ page }) => {
 	await page.goto('/');
-	const browser = page.locator('[data-posts-browser]');
-	const items = browser.locator('[data-posts-results] li');
-	await expect(items).toHaveCount(3);
-	await browser.locator('[data-posts-more]').click();
-	await expect(items).toHaveCount(5);
-	await expect(browser.locator('[data-posts-more]')).toBeHidden();
+	await expect(page.locator('main ul li')).toHaveCount(3);
+	await expect(page.locator('main nav.pagination')).toBeVisible();
+
+	await page.goto('/?paged=2');
+	await expect(page.locator('main ul li')).toHaveCount(2);
+});
+
+test('public posts AJAX endpoint filters and paginates posts', async ({ page }) => {
+	await page.goto('/');
+	const nonce = await page.evaluate(() => window.themeAjax.nonce);
+	const searchResponse = await page.request.post('/wp/wp-admin/admin-ajax.php', {
+		form: {
+			action: 'theme_posts',
+			nonce,
+			page: 1,
+			per_page: 3,
+			search: 'E2E Unique Alpha',
+		},
+	});
+	expect(searchResponse.status()).toBe(200);
+	const search = await searchResponse.json();
+	expect(search.success).toBe(true);
+	expect(search.data.html).toContain('E2E Unique Alpha');
+	expect(search.data.html).not.toContain('E2E Other Beta');
+
+	const pageResponse = await page.request.post('/wp/wp-admin/admin-ajax.php', {
+		form: { action: 'theme_posts', nonce, page: 2, per_page: 3, search: '' },
+	});
+	expect(pageResponse.status()).toBe(200);
+	const result = await pageResponse.json();
+	expect(result.success).toBe(true);
+	expect(result.data.page).toBe(2);
+	expect(result.data.pages).toBe(2);
+	expect(result.data.html.match(/<li>/g)).toHaveLength(2);
 });
 
 test('contact form submits without sending real mail', async ({ page }) => {

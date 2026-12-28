@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Theme\Admin;
-
-use Theme\Attributes\Condition;
-use Theme\Contracts\Registerable;
+namespace SiteToolkit\Admin;
 
 use function in_array;
 
-#[Condition('is_admin')]
-class Admin implements Registerable
+class Admin
 {
 	public function register(): void
 	{
+		if (!is_admin()) {
+			return;
+		}
+
 		// Allow projects to opt out before init without disabling this service by default.
 		if (!apply_filters('theme/admin/customizations_enabled', true)) {
 			return;

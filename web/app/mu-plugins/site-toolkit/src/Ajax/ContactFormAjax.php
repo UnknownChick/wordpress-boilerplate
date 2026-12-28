@@ -2,21 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Theme\Ajax;
+namespace SiteToolkit\Ajax;
 
-use Theme\Core\AjaxController;
-use Theme\Core\AjaxException;
-use Theme\DTO\ContactFormDTO;
-use Theme\Repositories\SiteOptionsRepository;
-use Theme\Services\RateLimiter;
+use SiteToolkit\Core\AjaxController;
+use SiteToolkit\Core\AjaxException;
+use SiteToolkit\DTO\ContactFormDTO;
+use SiteToolkit\Repositories\SiteOptionsRepository;
+use SiteToolkit\Services\RateLimiter;
 
 /**
- * Handles the contact form submission (see views/pages/contact.twig and
- * resources/js/contact-form.js).
+ * Handles contact form submissions for a consuming theme.
  *
  * JS POSTs to admin-ajax.php?action=contact_form with a `nonce` field;
  * the SMTP transport itself is configured globally in
- * Theme\Services\MailService, so a plain wp_mail() call is enough here.
+ * SiteToolkit\Services\MailService, so a plain wp_mail() call is enough here.
  */
 class ContactFormAjax extends AjaxController
 {
@@ -35,6 +34,12 @@ class ContactFormAjax extends AjaxController
 	}
 
 	protected function isPublic(): bool
+	{
+		return true;
+	}
+
+	/** Explicit opt-in for anonymous submissions protected by validation and throttling. */
+	protected function isAuthorized(): bool
 	{
 		return true;
 	}

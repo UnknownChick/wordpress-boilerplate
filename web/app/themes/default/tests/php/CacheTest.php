@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use Theme\Services\Cache;
-use Theme\Services\RateLimiter;
+use SiteToolkit\Services\Cache;
+use SiteToolkit\Services\RateLimiter;
 
 final class CacheTest extends TestCase
 {

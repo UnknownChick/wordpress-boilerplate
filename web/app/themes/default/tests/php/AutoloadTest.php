@@ -22,6 +22,9 @@ foreach ([
     'Theme\\DTO\\PostListQuery',
     'Theme\\Ajax\\PostsAjax',
     'Theme\\Models\\Post',
+    'SiteToolkit\\Plugin',
+    'SiteToolkit\\Core\\AjaxController',
+    'SiteToolkit\\Ajax\\ContactFormAjax',
 ] as $class) {
     if (!class_exists($class)) {
         fwrite(STDERR, 'Could not load ' . $class);
@@ -47,11 +50,34 @@ PHP;
 		$themeDirectory = dirname(__DIR__, 2);
 		$code = 'require $argv[1]; echo "entrypoint-executed";';
 
-		foreach (['functions.php', 'comments.php'] as $entryPoint) {
-			[$status, $output, $error] = $this->runPhp($code, $themeDirectory . '/' . $entryPoint);
+		$muPlugin = dirname(__DIR__, 4) . '/mu-plugins/site-toolkit/site-toolkit.php';
+		$entryPoints = array_merge(glob($themeDirectory . '/*.php') ?: [], [$muPlugin]);
+		self::assertFileExists($muPlugin);
+		self::assertNotEmpty($entryPoints);
+
+		foreach ($entryPoints as $entryPoint) {
+			[$status, $output, $error] = $this->runPhp($code, $entryPoint);
 			self::assertSame(0, $status, $error);
-			self::assertSame('', $output, $entryPoint . ' must stop before executing outside WordPress.');
+			self::assertSame('', $output, basename($entryPoint) . ' must stop before executing outside WordPress.');
 		}
+	}
+
+	public function testClosedEmptyCommentsStopWhenCountIsNumericString(): void
+	{
+		$themeDirectory = dirname(__DIR__, 2);
+		$code = <<<'PHP'
+define('ABSPATH', '/tmp/');
+function post_password_required(): bool { return false; }
+function comments_open(): bool { return false; }
+function get_comments_number(): string { return '0'; }
+require $argv[1];
+echo 'comments-rendered';
+PHP;
+
+		[$status, $output, $error] = $this->runPhp($code, $themeDirectory . '/comments.php');
+
+		self::assertSame(0, $status, $error);
+		self::assertSame('comments-rendered', $output);
 	}
 
 	/** @return array{int, string, string} */

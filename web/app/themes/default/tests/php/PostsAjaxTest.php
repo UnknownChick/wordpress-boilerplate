@@ -5,7 +5,7 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 use Theme\Ajax\PostsAjax;
 use Theme\Repositories\PostRepository;
-use Theme\Services\RateLimiter;
+use SiteToolkit\Services\RateLimiter;
 
 final class PostsAjaxTest extends TestCase
 {

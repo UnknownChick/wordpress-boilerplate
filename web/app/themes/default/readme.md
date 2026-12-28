@@ -1,6 +1,6 @@
 # Starter WordPress MVC — Bedrock, Timber et My UI
 
-Ce thème est un socle orienté objet pour Bedrock. WordPress conserve sa hiérarchie de templates et ses API ; le thème ajoute des contrôleurs, un conteneur de services, des modèles Timber, des DTO, des repositories et une base AJAX. Ce n'est pas Symfony ni un ORM : les contenus restent des posts WordPress.
+Ce dépôt associe un thème de présentation au mu-plugin `web/app/mu-plugins/site-toolkit`. WordPress conserve sa hiérarchie de templates et ses API. Le thème ajoute des contrôleurs, un conteneur de services, des modèles Timber, des DTO et des repositories de présentation. Le mu-plugin porte les services métier partagés (contact, SMTP, sécurité, administration et rate limiting) ainsi que le socle AJAX commun. Le thème consomme `SiteToolkit`, sans dépendance inverse. Ce n'est pas Symfony ni un ORM : les contenus restent des posts WordPress.
 
 ## Démarrage
 
@@ -46,10 +46,10 @@ default/
 │   ├── Controllers/          # préparation des vues Twig
 │   ├── Models/               # modèles Timber (Post, Page…)
 │   ├── DTO/                  # données typées et validation des entrées
-│   ├── Repositories/         # requêtes et accès aux options
-│   ├── Ajax/                 # actions admin-ajax
-│   ├── Services/             # assets, cache, sécurité, mail…
-│   ├── Fields/, Admin/, Shortcodes/, Helpers/
+│   ├── Repositories/         # requêtes de contenu
+│   ├── Ajax/                 # actions admin-ajax de présentation
+│   ├── Services/             # assets et performance
+│   ├── Shortcodes/, Helpers/
 ├── views/                    # vues et composants Twig
 ├── resources/js/             # entrées et comportements propres au site
 ├── resources/scss/           # configuration My UI et styles propres au site
@@ -57,6 +57,10 @@ default/
 ├── tests/                    # PHPUnit, Vitest et smoke test WordPress
 └── vite.config.js, pnpm-workspace.yaml
 ```
+
+Le mu-plugin `web/app/mu-plugins/site-toolkit/` utilise le namespace `SiteToolkit` et regroupe les services métier : administration, duplication, formulaire de contact, options ACF, socle AJAX, cache, rate limiting, SMTP et sécurité. `SiteToolkit\Plugin::boot()` construit les services et enregistre explicitement leurs hooks. Le thème ne contient plus ces responsabilités.
+
+Les options du site sont exposées aux vues par le filtre `site_toolkit/site_options`, consommé dans `TimberSetup` avec `apply_filters('site_toolkit/site_options', [])`. Ainsi, le mu-plugin ne dépend d’aucune classe du thème. Le thème utilise en revanche le socle AJAX et le rate limiter partagés pour son endpoint de présentation `theme_posts`.
 
 Les composants partagés proviennent de `myui` ; `resources/` contient uniquement le code et les styles propres au site. `assets/` conserve les images et polices statiques.
 
@@ -88,11 +92,13 @@ final class ExampleController extends AbstractController
 }
 ```
 
+Sur l’accueil, `FrontPageController` affiche le contenu d’une page statique via `base/page.twig`. Lorsque WordPress affiche les articles, `base/index.twig` utilise les `posts` de la requête principale et `the_posts_pagination`. Le partial `posts-browser` et l’endpoint `theme_posts` restent disponibles pour des listes AJAX personnalisées, sans remplacer la pagination native de l’accueil.
+
 Les classes concrètes de `src/` qui implémentent `Registerable` sont découvertes automatiquement. `register()` est appelé sur `init` par défaut, ou sur le hook précisé avec `#[OnHook('after_setup_theme', priority: 20)]`. `#[Condition('is_admin')]` et les autres conditions sont évaluées au moment du hook, **avant** l'instanciation du service. Les contrôleurs sont résolus à la demande. Les services partagés et les associations interface → implémentation se configurent dans `config/services.php` avec `$container->singleton(...)` ou `$container->bind(...)` ; les dépendances circulaires produisent une erreur explicite.
 
 ## Modèles, DTO et types de contenu
 
-`Theme\Models\Post` et `Page` étendent `Timber\Post` et sont associés aux types WordPress via `timber/post/classmap`. Utilisez-les pour des méthodes de présentation ou de domaine liées à un contenu. Pour des données extérieures, créez un DTO dédié : `ContactFormDTO` et `PostListQuery` illustrent le dé-slashing, la sanitisation, les bornes et la validation.
+`Theme\Models\Post` et `Page` étendent `Timber\Post` et sont associés aux types WordPress via `timber/post/classmap`. Utilisez-les pour des méthodes de présentation ou de domaine liées à un contenu. Pour les données de présentation, `PostListQuery` illustre le dé-slashing, la sanitisation, les bornes et la validation. Les DTO métier `SiteToolkit\DTO\ContactFormDTO` et `SiteToolkit\DTO\SiteOptionsDTO` sont dans le mu-plugin.
 
 Pour enregistrer un type de contenu sans brancher les hooks à la main :
 
@@ -116,9 +122,9 @@ Par défaut un nouveau type n'est pas public ; choisissez explicitement ses opti
 
 ## AJAX : posts et formulaire
 
-`AjaxController` branche automatiquement les actions WordPress. Il n'accepte que `POST`, vérifie le nonce et renvoie des réponses JSON standardisées. Les actions sont **privées par défaut** : seul `wp_ajax_{action}` est enregistré. Une action publique doit surcharger `isPublic()` et retourner `true`.
+`SiteToolkit\Core\AjaxController` fournit le socle partagé : POST obligatoire, vérification du nonce et réponses JSON standardisées. Le plugin ou le thème consommateur enregistre les actions. La visibilité et l’autorisation sont deux opt-ins distincts : `isPublic()` contrôle seulement le hook `wp_ajax_nopriv_{action}`, tandis que `isAuthorized()` **refuse par défaut, même pour un utilisateur connecté**. Un endpoint public doit surcharger les deux méthodes et retourner `true` ; un endpoint privé ou d’écriture doit surcharger `isAuthorized()` avec les capacités requises.
 
-Pour toute opération privée ou d'écriture, surchargez aussi `isAuthorized()` avec les capacités et, si nécessaire, l'ID de l'objet :
+Pour toute opération privée ou d'écriture, surchargez `isAuthorized()` avec les capacités et, si nécessaire, l'ID de l'objet :
 
 ```php
 protected function isAuthorized(): bool
@@ -132,8 +138,8 @@ Un nonce WordPress protège contre certaines requêtes intersites : **ce n'est n
 
 Deux exemples sont fournis :
 
-- `theme_posts` : recherche et pagination publiques, paramètres `page`, `per_page` (1–20), `category` (ID) et `search`, avec une limite de 60 requêtes par minute et par IP. La réponse contient `html`, `page`, `pages`, `total`. La page d'accueil utilise `partials/posts-browser.twig` et son partial de liste pour illustrer recherche et « Charger plus ».
-- `contact_form` : DTO validé, honeypot, limite de 3 tentatives par minute et par IP, et `wp_mail`. Les destinataires viennent des options ACF, sinon de l'adresse d'administration. Sans JavaScript, l'envoi POST retourne directement le JSON WordPress.
+- `theme_posts` : endpoint de présentation fourni par le thème, avec recherche et pagination publiques, paramètres `page`, `per_page` (1–20), `category` (ID) et `search`, et une limite de 60 requêtes par minute et par IP. La réponse contient `html`, `page`, `pages`, `total`. Le partial `posts-browser.twig` et son partial de liste illustrent recherche et « Charger plus » dans une liste personnalisée.
+- `contact_form` : endpoint métier fourni par le mu-plugin, avec DTO validé, honeypot, limite de 3 tentatives par minute et par IP, et `wp_mail`. Les destinataires viennent des options ACF, sinon de l'adresse d'administration. Sans JavaScript, l'envoi POST retourne directement le JSON WordPress.
 
 Dans le JS du thème :
 
@@ -144,29 +150,29 @@ const result = await ajax('theme_posts', { page: 1, per_page: 6, search: 'actual
 // result.html provient d'un partial Twig échappé côté serveur.
 ```
 
-Le limiteur utilise les transients, ou les opérations atomiques d'un cache objet persistant compatible. Sans cache objet persistant, les transients ne garantissent pas une limite atomique en cas d'appels simultanés. Il ne fait confiance qu'à `REMOTE_ADDR` ; derrière un proxy, configurer correctement l'adresse côté serveur et ajouter un rate limiting/WAF en amont. En l'absence de `SMTP_HOST`, le thème laisse WordPress utiliser son transport par défaut ou celui d'un plugin.
+Le limiteur utilise les transients, ou les opérations atomiques d'un cache objet persistant compatible. Sans cache objet persistant, les transients ne garantissent pas une limite atomique en cas d'appels simultanés. Il ne fait confiance qu'à `REMOTE_ADDR` ; derrière un proxy, configurer correctement l'adresse côté serveur et ajouter un rate limiting/WAF en amont. En l'absence de `SMTP_HOST`, le mu-plugin laisse WordPress utiliser son transport par défaut ou celui d'un plugin.
 
 ## Twig et sécurité
 
-Les classes de `src/` sont chargées par Composer sans garde `ABSPATH` ; leurs méthodes qui utilisent WordPress nécessitent toujours son initialisation. Les gardes restent sur les fichiers d'entrée `functions.php` et `comments.php`.
+Les classes de `src/` du thème et du mu-plugin sont chargées par Composer sans garde `ABSPATH` ; leurs méthodes qui utilisent WordPress nécessitent toujours son initialisation. Tous les fichiers d’entrée PHP à la racine du thème et le bootstrap `site-toolkit.php` possèdent une garde `ABSPATH`.
 
 En production, bloquer l'accès HTTP direct aux répertoires internes (`src/`, `config/`, `tests/` et `node_modules/`) et désactiver l'affichage des erreurs PHP **au niveau du serveur**, y compris avant le chargement de WordPress :
 
-- **Apache/LiteSpeed** : les fichiers `.htaccess` du thème protègent `src/`, `config/` et `tests/` si `AllowOverride` autorise les règles d'accès. `node_modules/` est aussi bloqué lorsque `mod_rewrite` est actif. Ne déployez pas `node_modules/` en production.
-- **Nginx** : inclure `deploy/nginx/theme-internals.conf` dans le bloc `server`, avant les locations PHP regex, et adapter le chemin si le thème est renommé. Nginx et le serveur PHP intégré n'appliquent pas les `.htaccess`.
+- **Apache/LiteSpeed** : les fichiers `.htaccess` du thème et de `site-toolkit` protègent leurs répertoires `src/` si `AllowOverride` autorise les règles d'accès. Les `config/` et `tests/` du thème sont aussi protégés, et `node_modules/` est bloqué lorsque `mod_rewrite` est actif. Ne déployez pas `node_modules/` en production.
+- **Nginx** : inclure `deploy/nginx/theme-internals.conf` dans le bloc `server`, avant les locations PHP regex, et adapter les chemins si le thème ou le mu-plugin est renommé. Nginx et le serveur PHP intégré n'appliquent pas les `.htaccess`.
 - **PHP/FPM** : intégrer les valeurs de `deploy/php/production.ini.example` à la configuration de production ; ce fichier d'exemple n'est pas appliqué automatiquement. Conserver les journaux d'erreurs hors d'accès public.
 
 Vérifier ces règles sur l'hébergement réel. Le test Apache local ci-dessous couvre les règles avec et sans `mod_rewrite`, mais pas la configuration Nginx ou PHP de votre hébergeur.
 
 L'auto-échappement HTML est activé pour Timber. Les variables ordinaires, titres et URLs affichés par Twig sont échappés. Les sorties HTML produites par WordPress et les contenus d'éditeurs de confiance utilisent explicitement `|raw` dans les templates concernés (`post.content`, logo, attributs de langue). N'appliquez jamais `|raw` à une entrée utilisateur non vérifiée ; validez aussi les schémas d'URL avant de construire des liens depuis des données non fiables.
 
-`Security` ajoute des en-têtes courants ; HSTS est envoyé uniquement en HTTPS et sans `includeSubDomains`. L'API REST des utilisateurs n'est pas restreinte par défaut. Pour restreindre facultativement l'énumération anonyme des utilisateurs REST, avant `init` :
+`SiteToolkit\Services\Security` ajoute des en-têtes courants ; HSTS est envoyé uniquement en HTTPS et sans `includeSubDomains`. L'API REST des utilisateurs n'est pas restreinte par défaut. Pour restreindre facultativement l'énumération anonyme des utilisateurs REST, avant `init` :
 
 ```php
 add_filter('theme/security/restrict_rest_users', '__return_true');
 ```
 
-Les personnalisations de `Theme\Admin\Admin` sont actives dans l'administration : elles incluent notamment la désactivation de Gutenberg, le masquage de l'interface ACF et le nettoyage du tableau de bord. Pour les désactiver, enregistrer `add_filter('theme/admin/customizations_enabled', '__return_false')` avant `init`, par exemple dans la closure de `config/services.php`. Le masquage des menus ne modifie pas les permissions des utilisateurs.
+Les personnalisations de `SiteToolkit\Admin\Admin` sont actives dans l'administration : elles incluent notamment la désactivation de Gutenberg, le masquage de l'interface ACF et le nettoyage du tableau de bord. Pour les désactiver, enregistrer `add_filter('theme/admin/customizations_enabled', '__return_false')` avant `init`, par exemple dans la closure de `config/services.php`. Le masquage des menus ne modifie pas les permissions des utilisateurs.
 
 ## My UI et assets
 
@@ -190,7 +196,7 @@ Les images importées depuis JS/SCSS sont, elles, traitées et versionnées par 
 
 ## Cache et performances
 
-- `Cache` encapsule les transients, y compris les valeurs `false`. Les options ACF sont invalidées à l'enregistrement. Un cache objet persistant reste une configuration d'infrastructure facultative.
+- `SiteToolkit\Services\Cache` encapsule les transients, y compris les valeurs `false`. Les options ACF sont invalidées à l'enregistrement. Un cache objet persistant reste une configuration d'infrastructure facultative.
 - Aucun nettoyage destructif des révisions/commentaires ni `OPTIMIZE TABLE` n'est planifié par le thème. `DatabaseOptimizer::deleteExpiredTransients()` est une opération explicite utilisant l'API WordPress.
 - Les désactivations des emojis, embeds et Heartbeat sont facultatives via les filtres `theme/performance/disable_emojis`, `theme/performance/disable_embeds` et `theme/performance/tune_heartbeat`. Vérifiez les besoins des plugins avant de les activer.
 - En production, un cache des templates Twig est possible avec `TWIG_CACHE_DIR` pointant vers un dossier existant, accessible en écriture et **hors webroot**. Prévoyez son renouvellement au déploiement. Sans dossier valide, le cache Twig reste désactivé.
@@ -198,7 +204,7 @@ Les images importées depuis JS/SCSS sont, elles, traitées et versionnées par 
 ## Tests
 
 ```bash
-# À la racine Bedrock : tests unitaires PHP sans base de données
+# À la racine Bedrock : tests unitaires PHP du thème et du mu-plugin, sans base de données
 composer test:theme
 
 # Dans le thème

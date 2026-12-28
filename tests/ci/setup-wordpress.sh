@@ -37,6 +37,8 @@ wp core install --url="$WP_HOME" --title='E2E Test Site' --admin_user="$E2E_ADMI
     --admin_password="$E2E_ADMIN_PASSWORD" --admin_email='admin@example.test' --skip-email --path=web/wp
 wp theme activate default --path=web/wp
 wp plugin activate secure-custom-fields --path=web/wp
+wp option update show_on_front posts --path=web/wp
+wp option update posts_per_page 3 --path=web/wp
 wp post create --post_type=page --post_status=publish --post_name=contact --post_title='Contact' --path=web/wp --porcelain
 wp post create --post_type=post --post_status=publish --post_title='E2E Unique Alpha' --post_content='Test content.' --path=web/wp --porcelain
 wp post create --post_type=post --post_status=publish --post_title='E2E Other Beta' --post_content='Test content.' --path=web/wp --porcelain

@@ -21,7 +21,7 @@ class SearchController extends AbstractController
 	protected function data(): array
 	{
 		return [
-			'query' => get_search_query(),
+			'query' => get_search_query(false),
 			'posts' => $this->posts->fromMainQuery(),
 		];
 	}

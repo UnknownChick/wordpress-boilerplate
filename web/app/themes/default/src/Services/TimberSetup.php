@@ -9,16 +9,11 @@ use Theme\Attributes\OnHook;
 use Theme\Contracts\Registerable;
 use Theme\Models\Page;
 use Theme\Models\Post;
-use Theme\Repositories\SiteOptionsRepository;
 use function Env\env;
 
 #[OnHook('after_setup_theme')]
 class TimberSetup implements Registerable
 {
-	public function __construct(private SiteOptionsRepository $siteOptions)
-	{
-	}
-
 	public function register(): void
 	{
 		add_filter('timber/twig/environment/options', [$this, 'twigOptions']);
@@ -60,13 +55,13 @@ class TimberSetup implements Registerable
 	}
 
 	/**
-	 * Make the (cached) site options DTO available in every Twig view
-	 * as `site_options`, e.g. {{ site_options.phone }}.
+	 * Make the site options provided by SiteToolkit available in every Twig
+	 * view as `site_options`, e.g. {{ site_options.phone }}.
 	 */
 	private function registerGlobalContext(): void
 	{
 		add_filter('timber/context', function (array $context): array {
-			$context['site_options'] = $this->siteOptions->get();
+			$context['site_options'] = apply_filters('site_toolkit/site_options', []);
 
 			return $context;
 		});

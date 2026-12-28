@@ -68,7 +68,9 @@ final class ContainerTest extends TestCase
 	{
 		$classes = ClassDiscovery::find(dirname(__DIR__, 2) . '/src', 'Theme');
 		self::assertContains(Theme\Ajax\PostsAjax::class, $classes);
-		self::assertContains(Theme\Ajax\ContactFormAjax::class, $classes);
+		self::assertNotContains('Theme\\Ajax\\ContactFormAjax', $classes);
+		self::assertNotContains('Theme\\Admin\\Admin', $classes);
+		self::assertNotContains('Theme\\Repositories\\SiteOptionsRepository', $classes);
 		self::assertNotContains(Theme\Core\AbstractPostType::class, $classes);
 		self::assertNotContains(Theme\Services\DatabaseOptimizer::class, $classes);
 	}
