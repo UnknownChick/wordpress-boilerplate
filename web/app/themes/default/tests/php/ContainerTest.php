@@ -72,6 +72,6 @@ final class ContainerTest extends TestCase
 		self::assertNotContains('Theme\\Admin\\Admin', $classes);
 		self::assertNotContains('Theme\\Repositories\\SiteOptionsRepository', $classes);
 		self::assertNotContains(Theme\Core\AbstractPostType::class, $classes);
-		self::assertNotContains(Theme\Services\DatabaseOptimizer::class, $classes);
+		self::assertNotContains('Theme\\Services\\PerformanceOptimizer', $classes);
 	}
 }
