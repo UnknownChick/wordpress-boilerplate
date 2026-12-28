@@ -61,7 +61,7 @@ jobs:
     timeout-minutes: 25
     services:
       database:
-        image: mariadb:11.4
+        image: mariadb:11.8
         env:
           MARIADB_DATABASE: wp_e2e_ci
           MARIADB_USER: wp_e2e
