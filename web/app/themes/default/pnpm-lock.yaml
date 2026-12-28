@@ -206,8 +206,8 @@ importers:
         version: https://codeload.github.com/UnknownChick/my-ui/tar.gz/c4ad99cb176d5125cf3fe114ebaf70e9b6e45624
     devDependencies:
       '@playwright/test':
-        specifier: 1.65.0
-        version: 1.65.0
+        specifier: 1.66.1
+        version: 1.66.1
       jsdom:
         specifier: ^31.0.1
         version: 31.3.0
@@ -222,7 +222,7 @@ importers:
         version: '@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0)
+        version: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)
 
 packages:
 
@@ -603,8 +603,8 @@ packages:
     resolution: {integrity: sha512-tmmZ3lQxAe/k/+rNnXQRawJ4NjxO2hqiOLTHvWchtGZULp4RyFeh6aU4XdOYBFe2KE1oShQTv4AblOs2iOrNnQ==}
     engines: {node: '>= 10.0.0'}
 
-  '@playwright/test@1.65.0':
-    resolution: {integrity: sha512-iGURLGuKDLakSEl7Pgfv8h7f+XLT+V861Wfhz0zlEl5nyFuKUopdkFBPKqTllTUp06aOwPuH8iuUEb3yp3MpbQ==}
+  '@playwright/test@1.66.1':
+    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1170,13 +1170,13 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  playwright-core@1.65.0:
-    resolution: {integrity: sha512-vNSKgH6YqtN7cdT/L334zo0a+YwkrpicyrHJlWWPIm/Q+Nn2SWInil01oT0mbu96U4GgoRtCYQD9CzJQgju+lA==}
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.0:
-    resolution: {integrity: sha512-F3AMWcR44qMBt4kq+6Kb6mX7bjGXshktKFOPULd7reED6ZJWevjbNRqysP7q+AATE9kdPEZBibex1BYsvpVoeA==}
+  playwright@1.66.1:
+    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1590,9 +1590,9 @@ snapshots:
       '@parcel/watcher-win32-x64': 2.5.6
     optional: true
 
-  '@playwright/test@1.65.0':
+  '@playwright/test@1.66.1':
     dependencies:
-      playwright: 1.65.0
+      playwright: 1.66.1
 
   '@polka/url@1.0.0-next.29': {}
 
@@ -1979,7 +1979,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oxfmt@0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0)):
+  oxfmt@0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -2002,9 +2002,9 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.84.0
       '@oxfmt/binding-win32-ia32-msvc': 0.84.0
       '@oxfmt/binding-win32-x64-msvc': 0.84.0
-      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0)
+      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)
 
-  oxlint@1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0)):
+  oxlint@1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.99.0
       '@oxlint/binding-android-arm64': 1.99.0
@@ -2025,7 +2025,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.99.0
       '@oxlint/binding-win32-ia32-msvc': 1.99.0
       '@oxlint/binding-win32-x64-msvc': 1.99.0
-      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0)
+      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)
 
   parse5-parser-stream@8.1.1:
     dependencies:
@@ -2044,11 +2044,11 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.65.0: {}
+  playwright-core@1.66.1: {}
 
-  playwright@1.65.0:
+  playwright@1.66.1:
     dependencies:
-      playwright-core: 1.65.0
+      playwright-core: 1.66.1
 
   pngjs@7.0.0: {}
 
@@ -2138,7 +2138,7 @@ snapshots:
 
   undici@8.14.1: {}
 
-  vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0):
+  vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0):
     dependencies:
       '@oxc-project/runtime': 0.163.0
       '@oxc-project/types': 0.163.0
@@ -2150,8 +2150,8 @@ snapshots:
       '@vitest/snapshot': 5.1.2
       '@vitest/spy': 5.1.2
       '@vitest/utils': 5.1.2
-      oxfmt: 0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0))
-      oxlint: 1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.65.0)(sass@1.109.0))
+      oxfmt: 0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0))
+      oxlint: 1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0))
       tsrs: 7.1.0
       vite: '@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0)'
       vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(jsdom@31.3.0)
@@ -2164,7 +2164,7 @@ snapshots:
       '@voidzero-dev/vite-plus-linux-x64-musl': 1.12.0
       '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.12.0
       '@voidzero-dev/vite-plus-win32-x64-msvc': 1.12.0
-      playwright: 1.65.0
+      playwright: 1.66.1
     transitivePeerDependencies:
       - '@arethetypeswrong/core'
       - '@astrojs/compiler-rs'
