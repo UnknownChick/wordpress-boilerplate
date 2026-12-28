@@ -19,7 +19,7 @@
 		"@playwright/test": "1.66.1",
 		"jsdom": "^31.0.1",
 		"lightningcss": "^1.33.0",
-		"sass": "^1.108.2",
+		"sass": "^2.0.0",
 		"vite": "catalog:",
 		"vite-plus": "catalog:"
 	},

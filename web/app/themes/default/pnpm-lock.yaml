@@ -215,14 +215,14 @@ importers:
         specifier: ^1.33.0
         version: 1.33.0
       sass:
-        specifier: ^1.108.2
-        version: 1.109.0
+        specifier: ^2.0.0
+        version: 2.3.0
       vite:
         specifier: 'catalog:'
-        version: '@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0)'
+        version: '@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0)'
       vite-plus:
         specifier: 'catalog:'
-        version: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)
+        version: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0)
 
 packages:
 
@@ -1162,10 +1162,6 @@ packages:
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
-  picomatch@4.0.4:
-    resolution: {integrity: sha512-QP88BAKvMam/3NxH6vj2o21R6MjxZUAd6nlwAS/pnGvN9IVLocLHxGYIzFhg6fUQ+5th6P4dv4eW9jX3DSIj7A==}
-    engines: {node: '>=12'}
-
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
@@ -1203,8 +1199,8 @@ packages:
     resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
     engines: {node: '>= 20.19.0'}
 
-  sass@1.109.0:
-    resolution: {integrity: sha512-tjCm9Z8mutJQqosjpjrupwdUNo47XyH7l4oqvURS/Gyz1WlBeEV+Jo0ZOyhlIZrmFi+2Zz196Sa/bkX8l1lPRw==}
+  sass@2.3.0:
+    resolution: {integrity: sha512-IGnEzj6u5vQjN/ns19Dafwesz8MuO3t4wXB4GkGKSP033LvGbO6k4ttG+0NUZnLsQCsvd6/S4+1pWL8sZguTtA==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -1218,10 +1214,6 @@ packages:
   sirv@3.0.2:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
-
-  source-map-js@1.2.1:
-    resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
-    engines: {node: '>=0.10.0'}
 
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
@@ -1573,7 +1565,7 @@ snapshots:
       detect-libc: 2.1.2
       is-glob: 4.0.3
       node-addon-api: 7.1.1
-      picomatch: 4.0.4
+      picomatch: 4.0.7
     optionalDependencies:
       '@parcel/watcher-android-arm64': 2.5.6
       '@parcel/watcher-darwin-arm64': 2.5.6
@@ -1646,29 +1638,29 @@ snapshots:
 
   '@types/estree@1.0.8': {}
 
-  '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(vitest@5.1.2)':
+  '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(vitest@5.1.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.2)
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(vitest@5.1.2)
-      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(jsdom@31.3.0)
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(vitest@5.1.2)
+      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(jsdom@31.3.0)
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(vitest@5.1.2)':
+  '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.4.5
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(jsdom@31.3.0)
+      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(jsdom@31.3.0)
       ws: 8.23.2
     transitivePeerDependencies:
       - bufferutil
@@ -1676,14 +1668,14 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))':
+  '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0)'
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -1706,7 +1698,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(jsdom@31.3.0)
+      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(jsdom@31.3.0)
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -1714,7 +1706,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.1
 
-  '@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0)':
+  '@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0)':
     dependencies:
       '@oxc-project/types': 0.163.0
       lightningcss: 1.33.0
@@ -1732,7 +1724,7 @@ snapshots:
       '@voidzero-dev/vite-plus-win32-x64-msvc': 1.12.0
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
-      sass: 1.109.0
+      sass: 2.3.0
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
 
@@ -1979,7 +1971,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  oxfmt@0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)):
+  oxfmt@0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0)):
     dependencies:
       tinypool: 2.2.0
     optionalDependencies:
@@ -2002,9 +1994,9 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.84.0
       '@oxfmt/binding-win32-ia32-msvc': 0.84.0
       '@oxfmt/binding-win32-x64-msvc': 0.84.0
-      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)
+      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0)
 
-  oxlint@1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)):
+  oxlint@1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0)):
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.99.0
       '@oxlint/binding-android-arm64': 1.99.0
@@ -2025,7 +2017,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.99.0
       '@oxlint/binding-win32-ia32-msvc': 1.99.0
       '@oxlint/binding-win32-x64-msvc': 1.99.0
-      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0)
+      vite-plus: 1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0)
 
   parse5-parser-stream@8.1.1:
     dependencies:
@@ -2038,9 +2030,6 @@ snapshots:
   pathe@2.0.3: {}
 
   picocolors@1.1.1: {}
-
-  picomatch@4.0.4:
-    optional: true
 
   picomatch@4.0.7: {}
 
@@ -2070,11 +2059,11 @@ snapshots:
 
   readdirp@5.1.1: {}
 
-  sass@1.109.0:
+  sass@2.3.0:
     dependencies:
       chokidar: 5.0.0
       immutable: 5.1.5
-      source-map-js: 1.2.1
+      source-map-js: 1.3.0
     optionalDependencies:
       '@parcel/watcher': 2.5.6
 
@@ -2089,8 +2078,6 @@ snapshots:
       '@polka/url': 1.0.0-next.29
       mrmime: 2.0.1
       totalist: 3.0.1
-
-  source-map-js@1.2.1: {}
 
   source-map-js@1.3.0: {}
 
@@ -2138,23 +2125,23 @@ snapshots:
 
   undici@8.14.1: {}
 
-  vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0):
+  vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0):
     dependencies:
       '@oxc-project/runtime': 0.163.0
       '@oxc-project/types': 0.163.0
       '@oxlint/plugins': 1.99.0
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(vitest@5.1.2)
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(vitest@5.1.2)
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))
+      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(vitest@5.1.2)
+      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(vitest@5.1.2)
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))
       '@vitest/pretty-format': 5.1.2
       '@vitest/snapshot': 5.1.2
       '@vitest/spy': 5.1.2
       '@vitest/utils': 5.1.2
-      oxfmt: 0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0))
-      oxlint: 1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@1.109.0))
+      oxfmt: 0.84.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0))
+      oxlint: 1.99.0(vite-plus@1.12.0(@vitest/ui@5.1.2)(jsdom@31.3.0)(playwright@1.66.1)(sass@2.3.0))
       tsrs: 7.1.0
-      vite: '@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0)'
-      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(jsdom@31.3.0)
+      vite: '@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0)'
+      vitest: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(jsdom@31.3.0)
     optionalDependencies:
       '@voidzero-dev/vite-plus-darwin-arm64': 1.12.0
       '@voidzero-dev/vite-plus-darwin-x64': 1.12.0
@@ -2201,10 +2188,10 @@ snapshots:
       - vue-tsc
       - yaml
 
-  vitest@5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(jsdom@31.3.0):
+  vitest@5.1.2(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(jsdom@31.3.0):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -2215,10 +2202,10 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: '@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0)'
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@1.109.0))(vitest@5.1.2)
+      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.5000(sass@2.3.0))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       jsdom: 31.3.0
     transitivePeerDependencies:
