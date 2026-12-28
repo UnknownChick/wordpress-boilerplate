@@ -23,7 +23,10 @@ class TimberSetup implements Registerable
 		$this->registerGlobalContext();
 	}
 
-	/** @param array<string, mixed> $options */
+	/**
+	 * @param array<string, mixed> $options
+	 * @return array<string, mixed>
+	 */
 	public function twigOptions(array $options): array
 	{
 		$options['autoescape'] = 'html';

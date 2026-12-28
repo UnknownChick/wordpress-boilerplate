@@ -33,12 +33,14 @@ $GLOBALS['test_removed_post_type_support'] = [];
 $GLOBALS['test_is_page'] = false;
 $GLOBALS['test_search_query_escaped'] = [];
 $GLOBALS['test_acf_options_pages'] = [];
+$GLOBALS['test_deregistered_scripts'] = [];
 
 function __(string $message, string $domain = ''): string { return $message; }
 function __return_false(): bool { return false; }
 function get_option(string $key): mixed { return $key === 'blog_charset' ? 'UTF-8' : false; }
 function is_utf8_charset(): bool { return true; }
 function is_admin(): bool { return $GLOBALS['test_is_admin']; }
+function wp_deregister_script(string $handle): void { $GLOBALS['test_deregistered_scripts'][] = $handle; }
 function is_page(): bool { return $GLOBALS['test_is_page']; }
 function get_search_query(bool $escaped = true): string
 {

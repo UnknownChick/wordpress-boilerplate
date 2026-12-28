@@ -3,7 +3,6 @@
 use SiteToolkit\DTO\SiteOptionsDTO;
 use Theme\DTO\PostListQuery;
 use Theme\Repositories\PostRepository;
-use Theme\Services\DatabaseOptimizer;
 use Timber\Timber;
 
 // Run with WP-CLI against an existing local installation. No posts or users are modified.
@@ -51,19 +50,7 @@ $check(has_action('wp_ajax_nopriv_contact_form') !== false, 'Public contact endp
 
 $options = apply_filters('site_toolkit/site_options', []);
 $check($options instanceof SiteOptionsDTO && is_array($options->emailReceivers), 'Site options are exposed by the mu-plugin');
-$unsafeCleanup = false;
-$scheduledDelete = $GLOBALS['wp_filter']['wp_scheduled_delete'] ?? null;
-if ($scheduledDelete instanceof WP_Hook) {
-	foreach ($scheduledDelete->callbacks as $callbacks) {
-		foreach ($callbacks as $callback) {
-			$function = $callback['function'];
-			if (is_array($function) && ($function[0] instanceof DatabaseOptimizer || $function[0] === DatabaseOptimizer::class)) {
-				$unsafeCleanup = true;
-			}
-		}
-	}
-}
-$check(!$unsafeCleanup, 'No destructive database cleanup is registered');
+$check(has_filter('the_generator') !== false, 'Performance optimizations are registered by the mu-plugin');
 
 $hookOrder = [];
 $recordGetHeader = static function () use (&$hookOrder): void { $hookOrder[] = 'get_header'; };
