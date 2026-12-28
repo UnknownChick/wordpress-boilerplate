@@ -20,7 +20,9 @@ final class PluginTest extends TestCase
 		foreach ([
 			'init', 'after_setup_theme', 'admin_menu', 'post_row_actions',
 			'wp_ajax_contact_form', 'wp_ajax_nopriv_contact_form', 'xmlrpc_enabled',
-			'site_toolkit/site_options', 'theme/admin/customizations_enabled',
+			'site_toolkit/site_options', 'theme/admin/customizations_enabled', 'the_generator',
+			'theme/performance/disable_emojis', 'theme/performance/disable_embeds',
+			'theme/performance/tune_heartbeat',
 		] as $hook) {
 			remove_all_filters($hook);
 		}
@@ -39,6 +41,7 @@ final class PluginTest extends TestCase
 
 		self::assertNotFalse(has_action('wp_ajax_nopriv_contact_form'));
 		self::assertNotFalse(has_filter('xmlrpc_enabled'));
+		self::assertNotFalse(has_filter('the_generator'));
 		$options = apply_filters('site_toolkit/site_options', []);
 		self::assertInstanceOf(SiteOptionsDTO::class, $options);
 		self::assertSame([], $options->emailReceivers);

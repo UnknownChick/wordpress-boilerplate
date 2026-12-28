@@ -25,6 +25,7 @@ foreach ([
     'SiteToolkit\\Plugin',
     'SiteToolkit\\Core\\AjaxController',
     'SiteToolkit\\Ajax\\ContactFormAjax',
+    'SiteToolkit\\Services\\PerformanceOptimizer',
 ] as $class) {
     if (!class_exists($class)) {
         fwrite(STDERR, 'Could not load ' . $class);

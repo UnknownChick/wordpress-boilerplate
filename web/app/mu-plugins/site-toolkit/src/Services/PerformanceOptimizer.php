@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Theme\Services;
-
-use Theme\Contracts\Registerable;
+namespace SiteToolkit\Services;
 
 /**
  * Removes a few optional head tags. Disabling emojis, embeds or Heartbeat
@@ -13,7 +11,7 @@ use Theme\Contracts\Registerable;
  * Nothing here is destructive: every piece can be safely removed if a
  * project actually needs emojis, oEmbed discovery, etc.
  */
-class PerformanceOptimizer implements Registerable
+class PerformanceOptimizer
 {
 	public function register(): void
 	{

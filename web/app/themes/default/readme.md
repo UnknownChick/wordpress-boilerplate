@@ -1,6 +1,6 @@
 # Starter WordPress MVC — Bedrock, Timber et My UI
 
-Ce dépôt associe un thème de présentation au mu-plugin `web/app/mu-plugins/site-toolkit`. WordPress conserve sa hiérarchie de templates et ses API. Le thème ajoute des contrôleurs, un conteneur de services, des modèles Timber, des DTO et des repositories de présentation. Le mu-plugin porte les services métier partagés (contact, SMTP, sécurité, administration et rate limiting) ainsi que le socle AJAX commun. Le thème consomme `SiteToolkit`, sans dépendance inverse. Ce n'est pas Symfony ni un ORM : les contenus restent des posts WordPress.
+Ce dépôt associe un thème de présentation au mu-plugin `web/app/mu-plugins/site-toolkit`. WordPress conserve sa hiérarchie de templates et ses API. Le thème ajoute des contrôleurs, un conteneur de services, des modèles Timber, des DTO et des repositories de présentation. Le mu-plugin porte les services métier partagés (contact, SMTP, sécurité, administration, performance et rate limiting) ainsi que le socle AJAX commun. Le thème consomme `SiteToolkit`, sans dépendance inverse. Ce n'est pas Symfony ni un ORM : les contenus restent des posts WordPress.
 
 ## Démarrage
 
@@ -48,7 +48,7 @@ default/
 │   ├── DTO/                  # données typées et validation des entrées
 │   ├── Repositories/         # requêtes de contenu
 │   ├── Ajax/                 # actions admin-ajax de présentation
-│   ├── Services/             # assets et performance
+│   ├── Services/             # assets et présentation
 │   ├── Shortcodes/, Helpers/
 ├── views/                    # vues et composants Twig
 ├── resources/js/             # entrées et comportements propres au site
@@ -58,7 +58,7 @@ default/
 └── vite.config.js, pnpm-workspace.yaml
 ```
 
-Le mu-plugin `web/app/mu-plugins/site-toolkit/` utilise le namespace `SiteToolkit` et regroupe les services métier : administration, duplication, formulaire de contact, options ACF, socle AJAX, cache, rate limiting, SMTP et sécurité. `SiteToolkit\Plugin::boot()` construit les services et enregistre explicitement leurs hooks. Le thème ne contient plus ces responsabilités.
+Le mu-plugin `web/app/mu-plugins/site-toolkit/` utilise le namespace `SiteToolkit` et regroupe les services métier : administration, duplication, formulaire de contact, options ACF, socle AJAX, cache, rate limiting, SMTP, sécurité et optimisations WordPress. `SiteToolkit\Plugin::boot()` construit les services et enregistre explicitement leurs hooks. Le thème ne contient plus ces responsabilités.
 
 Les options du site sont exposées aux vues par le filtre `site_toolkit/site_options`, consommé dans `TimberSetup` avec `apply_filters('site_toolkit/site_options', [])`. Ainsi, le mu-plugin ne dépend d’aucune classe du thème. Le thème utilise en revanche le socle AJAX et le rate limiter partagés pour son endpoint de présentation `theme_posts`.
 
@@ -197,8 +197,8 @@ Les images importées depuis JS/SCSS sont, elles, traitées et versionnées par 
 ## Cache et performances
 
 - `SiteToolkit\Services\Cache` encapsule les transients, y compris les valeurs `false`. Les options ACF sont invalidées à l'enregistrement. Un cache objet persistant reste une configuration d'infrastructure facultative.
-- Aucun nettoyage destructif des révisions/commentaires ni `OPTIMIZE TABLE` n'est planifié par le thème. `DatabaseOptimizer::deleteExpiredTransients()` est une opération explicite utilisant l'API WordPress.
-- Les désactivations des emojis, embeds et Heartbeat sont facultatives via les filtres `theme/performance/disable_emojis`, `theme/performance/disable_embeds` et `theme/performance/tune_heartbeat`. Vérifiez les besoins des plugins avant de les activer.
+- Aucun nettoyage destructif des révisions/commentaires ni `OPTIMIZE TABLE` n'est planifié par le thème ou SiteToolkit.
+- `SiteToolkit\Services\PerformanceOptimizer` nettoie quelques balises `head`. Les désactivations des emojis, embeds et Heartbeat sont facultatives via les filtres `theme/performance/disable_emojis`, `theme/performance/disable_embeds` et `theme/performance/tune_heartbeat`. Vérifiez les besoins des plugins avant de les activer.
 - En production, un cache des templates Twig est possible avec `TWIG_CACHE_DIR` pointant vers un dossier existant, accessible en écriture et **hors webroot**. Prévoyez son renouvellement au déploiement. Sans dossier valide, le cache Twig reste désactivé.
 
 ## Tests

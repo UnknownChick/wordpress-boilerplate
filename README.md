@@ -26,7 +26,7 @@
 
 <p align="center">WordPress boilerplate with Composer, easier configuration, and an improved folder structure</p>
 
-The custom Bedrock theme, MVC architecture, Timber, My UI and Vite+ setup are documented in [`web/app/themes/default/readme.md`](web/app/themes/default/readme.md). Shared business services (contact, SMTP, security, administration and rate limiting) live in [`web/app/mu-plugins/site-toolkit`](web/app/mu-plugins/site-toolkit), independently of the active theme.
+The custom Bedrock theme, MVC architecture, Timber, My UI and Vite+ setup are documented in [`web/app/themes/default/readme.md`](web/app/themes/default/readme.md). Shared business services (contact, SMTP, security, administration, performance and rate limiting) live in [`web/app/mu-plugins/site-toolkit`](web/app/mu-plugins/site-toolkit), independently of the active theme.
 
 <p align="center">
   <a href="https://roots.io/bedrock/">Website</a> &nbsp;&nbsp; <a href="https://roots.io/bedrock/docs/installation/">Documentation</a> &nbsp;&nbsp; <a href="https://github.com/roots/bedrock/releases">Releases</a> &nbsp;&nbsp; <a href="https://discourse.roots.io/">Community</a>

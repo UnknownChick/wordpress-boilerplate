@@ -12,6 +12,7 @@ use SiteToolkit\Fields\Admin\PageOptionsFields;
 use SiteToolkit\Repositories\SiteOptionsRepository;
 use SiteToolkit\Services\Cache;
 use SiteToolkit\Services\MailService;
+use SiteToolkit\Services\PerformanceOptimizer;
 use SiteToolkit\Services\RateLimiter;
 use SiteToolkit\Services\Security;
 
@@ -28,6 +29,7 @@ final class Plugin
 		$duplicatePost = new DuplicatePost();
 		$mailService = new MailService();
 		$security = new Security();
+		$performanceOptimizer = new PerformanceOptimizer();
 
 		add_action('after_setup_theme', [$fields, 'register']);
 		add_action('init', [$admin, 'register']);
@@ -36,6 +38,7 @@ final class Plugin
 		add_action('init', [$siteOptions, 'register']);
 		add_action('init', [$mailService, 'register']);
 		add_action('init', [$security, 'register']);
+		add_action('init', [$performanceOptimizer, 'register']);
 
 		add_filter('site_toolkit/site_options', static function () use ($siteOptions): SiteOptionsDTO {
 			return $siteOptions->get();
