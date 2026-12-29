@@ -46,7 +46,7 @@
     "vinkla/extended-acf": "^14.5",
     "vinkla/headache": "^3.5",
     "vlucas/phpdotenv": "^5.5",
-    "wpackagist-plugin/query-monitor": "^3.20",
+    "wpackagist-plugin/query-monitor": "^4.0",
     "wpackagist-plugin/secure-custom-fields": "^6.5"
   },
   "require-dev": {
