@@ -200,7 +200,7 @@ importers:
     dependencies:
       lucide:
         specifier: ^1.78.0
-        version: 1.96.0
+        version: 1.98.0
       myui:
         specifier: git+https://github.com/UnknownChick/my-ui.git#v0.1.0-beta.1
         version: https://codeload.github.com/UnknownChick/my-ui/tar.gz/c4ad99cb176d5125cf3fe114ebaf70e9b6e45624
@@ -1085,8 +1085,8 @@ packages:
   lucide@1.91.0:
     resolution: {integrity: sha512-vcZX8qHr3ppmi33Nq7ut+YGtsaFhq2fjMldrOkgpfyt5UAU8v/oqcnCWe4z92y9epDa66DiIHwtt/bJ6OfBNxQ==}
 
-  lucide@1.96.0:
-    resolution: {integrity: sha512-ghqF7plsmPz9v5I7i6bk26/y+wuv79yc6k0/0ZVj8rk+GcKYEvRbmXFHKzg9323yULu1BUudS5wBtZVJJ5yfQQ==}
+  lucide@1.98.0:
+    resolution: {integrity: sha512-PIvGSKyVGCUKNjxtUeDTDlDmimCmkGMuELzgdxUnngYL8JFOODC6fT2XiNk/0ukHtiKCLlOkm5LjtMm2Ta/hIw==}
 
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
@@ -1952,7 +1952,7 @@ snapshots:
 
   lucide@1.91.0: {}
 
-  lucide@1.96.0: {}
+  lucide@1.98.0: {}
 
   lz-string@1.5.0: {}
 
